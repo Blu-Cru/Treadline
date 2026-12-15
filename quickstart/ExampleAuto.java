@@ -14,17 +14,17 @@ import org.blucruftc.pathing.remote.RemoteState;
 import java.io.File;
 
 /**
- * Blu Pathing example autonomous.
+ * Treadline example autonomous.
  *
  * <p>Shows the two ways to get a path: build it in code with {@link PathBuilder}, or load a
- * {@code *.path.json} drawn in the Blu Pathing visualizer from the robot's storage. Paths are
+ * {@code *.path.json} drawn in the Treadline visualizer from the robot's storage. Paths are
  * written for blue and mirrored for red.
  *
  * <p>Press X (blue) or B (red) during init. If
  * {@code /sdcard/FIRST/blucru-pathing/paths/example.path.json} exists it is used instead of the
  * path built in code.
  */
-@Autonomous(name = "Blu Pathing Example Auto", group = "Blu Pathing")
+@Autonomous(name = "Treadline Example Auto", group = "Treadline")
 public class ExampleAuto extends LinearOpMode {
     private boolean intakeOn = false;
     private int shots = 0;
@@ -82,7 +82,7 @@ public class ExampleAuto extends LinearOpMode {
         while (opModeInInit()) {
             if (gamepad1.x) red = false;
             if (gamepad1.b) red = true;
-            telemetry.addLine("Blu Pathing Example Auto");
+            telemetry.addLine("Treadline Example Auto");
             telemetry.addData("Path", source);
             telemetry.addData("Alliance (X blue / B red)", red ? "RED" : "BLUE");
             telemetry.update();
@@ -97,9 +97,9 @@ public class ExampleAuto extends LinearOpMode {
         follower.follow(chain);
 
         // Optional: shows the robot and its path live on the field in the visualizer during
-        // practice (open http://192.168.43.1:8080/blupathing/ on a laptop on the robot's Wi-Fi).
-        RemoteState live = new RemoteState("Blu Pathing Example Auto")
-                .screen(RemoteState.SCREEN_RUNNING, "Blu Pathing Example Auto").path(chain);
+        // practice (open http://192.168.43.1:8080/treadline/ on a laptop on the robot's Wi-Fi).
+        RemoteState live = new RemoteState("Treadline Example Auto")
+                .screen(RemoteState.SCREEN_RUNNING, "Treadline Example Auto").path(chain);
         RemoteLink.get().clearTrace();
 
         while (opModeIsActive() && follower.isBusy()) {

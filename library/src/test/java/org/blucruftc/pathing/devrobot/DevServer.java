@@ -21,8 +21,8 @@ import java.util.Map;
 import java.util.concurrent.Executors;
 
 /**
- * The dev robot's web server: the JSON API at {@code /blupathing/api/} and the visualizer's files
- * at {@code /blupathing/}, on 127.0.0.1 only. Test code, so the JDK's built-in server is fine.
+ * The dev robot's web server: the JSON API at {@code /treadline/api/} and the visualizer's files
+ * at {@code /treadline/}, on 127.0.0.1 only. Test code, so the JDK's built-in server is fine.
  */
 final class DevServer {
     private static final Map<String, String> TYPES = new HashMap<String, String>();
@@ -46,8 +46,8 @@ final class DevServer {
         TYPES.put("woff2", "font/woff2");
     }
 
-    private static final String STATIC_PATH = "/blupathing/";
-    private static final String DEV_PATH = "/blupathing/dev/";
+    private static final String STATIC_PATH = "/treadline/";
+    private static final String DEV_PATH = "/treadline/dev/";
 
     private final HttpServer server;
     private final RemoteApi api;
@@ -83,11 +83,11 @@ final class DevServer {
             @Override
             public void handle(HttpExchange ex) throws IOException {
                 String path = ex.getRequestURI().getPath();
-                if (path.equals("/") || path.equals("/blupathing")) {
+                if (path.equals("/") || path.equals("/treadline")) {
                     ex.getResponseHeaders().set("Location", STATIC_PATH);
                     send(ex, 302, "text/plain; charset=utf-8", new byte[0]);
                 } else {
-                    send(ex, 404, "text/plain; charset=utf-8", ("Nothing at " + path + ". The visualizer is at /blupathing/\n").getBytes("UTF-8"));
+                    send(ex, 404, "text/plain; charset=utf-8", ("Nothing at " + path + ". The visualizer is at /treadline/\n").getBytes("UTF-8"));
                 }
             }
         });
@@ -130,7 +130,7 @@ final class DevServer {
         }
     }
 
-    // ---------------------------------------------------------------- /blupathing/api/
+    // ---------------------------------------------------------------- /treadline/api/
 
     private void api(HttpExchange ex) throws IOException {
         URI uri = ex.getRequestURI();
@@ -143,9 +143,9 @@ final class DevServer {
         send(ex, r.status, r.contentType, r.body.getBytes("UTF-8"));
     }
 
-    // ---------------------------------------------------------------- /blupathing/dev/
+    // ---------------------------------------------------------------- /treadline/dev/
 
-    /** Stands in for the Driver Station: /blupathing/dev/stop and /blupathing/dev/start. */
+    /** Stands in for the Driver Station: /treadline/dev/stop and /treadline/dev/start. */
     private void dev(HttpExchange ex) throws IOException {
         readAll(ex.getRequestBody());
         String what = ex.getRequestURI().getPath().substring(DEV_PATH.length());
@@ -155,13 +155,13 @@ final class DevServer {
         } else if (what.equals("start")) {
             robot.setActive(true);
         } else if (!what.isEmpty()) {
-            send(ex, 404, RemoteApi.JSON_TYPE, "{\"error\":\"Use /blupathing/dev/stop or /blupathing/dev/start.\"}".getBytes("UTF-8"));
+            send(ex, 404, RemoteApi.JSON_TYPE, "{\"error\":\"Use /treadline/dev/stop or /treadline/dev/start.\"}".getBytes("UTF-8"));
             return;
         }
         send(ex, 200, RemoteApi.JSON_TYPE, ("{\"ok\":true,\"opModeRunning\":" + robot.isActive() + "}").getBytes("UTF-8"));
     }
 
-    // ---------------------------------------------------------------- /blupathing/ (the visualizer)
+    // ---------------------------------------------------------------- /treadline/ (the visualizer)
 
     private void files(HttpExchange ex) throws IOException {
         readAll(ex.getRequestBody());

@@ -9,10 +9,10 @@ import org.blucruftc.pathing.RobotProfile;
 import java.io.File;
 
 /**
- * Blu Pathing quickstart: every robot-specific value lives here. Edit this file first.
+ * Treadline quickstart: every robot-specific value lives here. Edit this file first.
  *
  * <p>The values below are FTC #6417 Blu Cru's 2025-26 DECODE robot. Change them to match yours,
- * then run the "Blu Pathing Tuning" OpMode.
+ * then run the "Treadline Tuning" OpMode.
  */
 public final class Constants {
     private Constants() {
@@ -26,7 +26,7 @@ public final class Constants {
 
     /**
      * Set these so positive power drives each side FORWARD. Check with
-     * "Blu Pathing Tuning" -> "Motor directions".
+     * "Treadline Tuning" -> "Motor directions".
      */
     public static DcMotorSimple.Direction LEFT_DIRECTION = DcMotorSimple.Direction.FORWARD;
     public static DcMotorSimple.Direction RIGHT_DIRECTION = DcMotorSimple.Direction.REVERSE;
@@ -44,7 +44,7 @@ public final class Constants {
 
     /**
      * Set these so driving forward increases x and sliding left increases y. Check with
-     * "Blu Pathing Tuning" -> "Localizer".
+     * "Treadline Tuning" -> "Localizer".
      */
     public static GoBildaPinpointDriver.EncoderDirection PINPOINT_X_DIRECTION =
             GoBildaPinpointDriver.EncoderDirection.FORWARD;
@@ -58,7 +58,7 @@ public final class Constants {
     public static final File LOGS_DIR = new File(DIR, "logs");
     /** Written by the auto tuner. Used instead of the values below when it exists. */
     public static final File FOLLOWER_FILE = new File(DIR, "follower.json");
-    /** Written by the characterization routine; import it into the Blu Pathing visualizer. */
+    /** Written by the characterization routine; import it into the Treadline visualizer. */
     public static final File ROBOT_FILE = new File(DIR, "robot.json");
 
     // ---------------------------------------------------------------- follower gains

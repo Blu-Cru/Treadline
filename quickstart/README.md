@@ -1,6 +1,6 @@
-# Blu Pathing quickstart
+# Treadline quickstart
 
-Source files you copy into your FTC `TeamCode` module to run Blu Pathing, a pure pursuit path
+Source files you copy into your FTC `TeamCode` module to run Treadline, a pure pursuit path
 follower for tank (differential, 6-wheel, west coast) drives. It is extracted from FTC #6417
 Blu Cru's 2025-26 DECODE robot code.
 
@@ -9,9 +9,9 @@ Blu Cru's 2025-26 DECODE robot code.
 | `Constants.java` | Motor names and directions, Pinpoint offsets, follower gains, robot profile. Edit this first. |
 | `FtcTankDrive.java` | Left and right motor groups (2 or 3 motors per side), open loop, FLOAT at zero power. |
 | `PinpointLocalizer.java` | goBILDA Pinpoint through the FTC SDK driver, in inches and radians. |
-| `Tuning.java` | The "Blu Pathing Tuning" OpMode: one gamepad menu for every test and automatic tuner. |
+| `Tuning.java` | The "Treadline Tuning" OpMode: one gamepad menu for every test and automatic tuner. |
 | `ExampleAuto.java` | An autonomous that builds a path in code or loads one from a file, with events and red/blue mirroring. |
-| `BluPathingWebServer.java` | Puts Blu Pathing on the robot's built-in web server, so a laptop on the robot's Wi-Fi can send paths and run the tuning menu. See "From the browser". |
+| `TreadlineWebServer.java` | Puts Treadline on the robot's built-in web server, so a laptop on the robot's Wi-Fi can send paths and run the tuning menu. See "From the browser". |
 
 ## Requirements
 
@@ -32,12 +32,12 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.Blu-Cru:BluPathing:main-SNAPSHOT'
+    implementation 'com.github.Blu-Cru:Treadline:main-SNAPSHOT'
 }
 ```
 
-`main-SNAPSHOT` is the newest code on the `main` branch. Blu Pathing has no numbered release yet; when one
-appears at https://github.com/Blu-Cru/BluPathing/releases, use its tag instead (for example `v0.1.0`).
+`main-SNAPSHOT` is the newest code on the `main` branch. Treadline has no numbered release yet; when one
+appears at https://github.com/Blu-Cru/Treadline/releases, use its tag instead (for example `v0.1.0`).
 
 Option B, copy the source. Copy `library/src/main/java/org` into
 `TeamCode/src/main/java/` so the files land in `TeamCode/src/main/java/org/blucruftc/pathing/`.
@@ -68,7 +68,7 @@ heavy tank drive.
 
 ## Tuning order
 
-Run the **Blu Pathing Tuning** OpMode (TeleOp group "Blu Pathing"). Dpad up and down move through the
+Run the **Treadline Tuning** OpMode (TeleOp group "Treadline"). Dpad up and down move through the
 menu, A opens an item, B goes back. The automatic items drive the robot by themselves, and
 they have no limits beyond the routine itself: give the robot room and press STOP on the
 Driver Station to abort.
@@ -81,7 +81,7 @@ Driver Station to abort.
 3. **Characterize robot.** Needs 72 in of clear floor straight ahead. The robot creeps to find
    its static power, drives out and back at four power levels to measure top speed and time
    constants, then spins to measure track width. About 90 seconds. The result is saved to
-   `/sdcard/FIRST/blucru-pathing/robot.json`. Import that file into the Blu Pathing visualizer so
+   `/sdcard/FIRST/blucru-pathing/robot.json`. Import that file into the Treadline visualizer so
    its simulation matches your robot.
 4. **Tune PD gains.** Needs 48 in straight ahead. The robot shuttles forward and back to tune
    `pLinear` and `dLinear`, then turns 90 degrees and back to tune `pHeading` and `dHeading`.
@@ -139,7 +139,7 @@ adb pull /sdcard/FIRST/blucru-pathing/robot.json
 
 ## From the browser
 
-`BluPathingWebServer.java` adds Blu Pathing to the web server the Robot Controller app already
+`TreadlineWebServer.java` adds Treadline to the web server the Robot Controller app already
 runs on port 8080 (the one behind "Manage" and OnBot Java). With a laptop on the robot's Wi-Fi
 you can send paths to the robot, pull `robot.json`, `follower.json` and logs back, and work the
 tuning menu from the visualizer. Nothing in your code calls that class. The SDK finds it when
@@ -147,17 +147,17 @@ the app starts.
 
 ### Set up
 
-1. Copy the `visualizer/` folder from the Blu Pathing repository to
-   `TeamCode/src/main/assets/blupathing/`, so that `index.html` ends up at
-   `TeamCode/src/main/assets/blupathing/index.html`. Create the `assets` folder if TeamCode does
+1. Copy the `visualizer/` folder from the Treadline repository to
+   `TeamCode/src/main/assets/treadline/`, so that `index.html` ends up at
+   `TeamCode/src/main/assets/treadline/index.html`. Create the `assets` folder if TeamCode does
    not have one yet.
 2. Build and install the app as usual.
 
 ### Connect
 
 1. Connect the laptop to the robot's Wi-Fi network, the same one the Driver Station uses.
-2. Open `http://192.168.43.1:8080/blupathing/` on a Control Hub. With a Robot Controller phone
-   the address is `http://192.168.49.1:8080/blupathing/`.
+2. Open `http://192.168.43.1:8080/treadline/` on a Control Hub. With a Robot Controller phone
+   the address is `http://192.168.49.1:8080/treadline/`.
 
 If you skipped the assets step, that page says so instead of showing the visualizer. You can
 still open a copy of the visualizer that is on your laptop and give it the robot's address,
@@ -173,9 +173,9 @@ File transfer works whenever the Robot Controller app is running. No OpMode has 
 - Download `robot.json`, `follower.json` and logs, or send a `robot.json` or `follower.json`
   back to the robot.
 
-### What works while Blu Pathing Tuning runs
+### What works while Treadline Tuning runs
 
-Start **Blu Pathing Tuning** from the Driver Station (INIT, then START). The browser then shows
+Start **Treadline Tuning** from the Driver Station (INIT, then START). The browser then shows
 the same menu and the same text as the Driver Station screen, with buttons that act like the
 gamepad's A, B, X, Y and dpad up and down. Clicking a menu item highlights it and opens it. The
 gamepad keeps working at the same time.
@@ -206,7 +206,7 @@ in `library/`:
 ./gradlew devRobot
 ```
 
-Then open `http://127.0.0.1:8080/blupathing/`. The tuning menu drives the simulator, and its
+Then open `http://127.0.0.1:8080/treadline/`. The tuning menu drives the simulator, and its
 files go to `library/build/dev-robot/`. Add `-Pport=8090` to use another port, or `-Pspeed=10`
 to run the simulation ten times faster.
 
@@ -218,5 +218,5 @@ to run the simulation ten times faster.
 - Near the end of a path the controller blends its heading target toward the last segment's
   direction. 6417's original code did this with plain arithmetic on angles, which made the robot
   try to spin when the last segment pointed almost exactly along -x (near 180 degrees).
-  Blu Pathing blends the short way round instead. `tangentBlendWrapFix = false` brings back the
+  Treadline blends the short way round instead. `tangentBlendWrapFix = false` brings back the
   original behaviour if you need to match old code exactly.

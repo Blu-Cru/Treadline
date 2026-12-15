@@ -1,4 +1,4 @@
-/* Blu Pathing project site: shared header, footer, docs sidebar, "On this page", prev/next,
+/* Treadline project site: shared header, footer, docs sidebar, "On this page", prev/next,
    code highlighting and copy buttons.
    No dependencies. Every link is relative, so the site works from any subpath.
    Each page sets <body data-root="../" data-page="tuning">. */
@@ -9,7 +9,7 @@
   var root = body.getAttribute('data-root') || '';
   var page = body.getAttribute('data-page') || '';
 
-  var GITHUB = 'https://github.com/Blu-Cru/BluPathing';
+  var GITHUB = 'https://github.com/Blu-Cru/Treadline';
   var TEAM = 'https://www.blucruftc.org';
   var VISUALIZER = '../visualizer/index.html'; // relative to site/
 
@@ -55,7 +55,7 @@
       '<div class="wrap">' +
       (side ? '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="doc-side" aria-label="Open the page list">' + icon('menu') + '</button>' : '') +
       '<a class="brand" href="' + link('index.html') + '">' +
-      '<img src="' + TEAM + '/duckylogo.png" alt="" width="32" height="28">Blu Pathing<span class="brand-team">by Blu Cru</span></a>' +
+      '<img src="' + TEAM + '/duckylogo.png" alt="" width="32" height="28">Treadline<span class="brand-team">by Blu Cru</span></a>' +
       '<nav class="head-links" aria-label="Links">' +
       '<a class="hide-sm" href="' + link('docs/getting-started.html') + '">Docs</a>' +
       '<a href="' + GITHUB + '" rel="noopener">GitHub</a>' +
@@ -69,7 +69,7 @@
     footer.className = 'site-footer';
     footer.innerHTML =
       '<div class="wrap">' +
-      '<p>Blu Pathing is an open-source pure pursuit path follower for tank drives in FTC, made by ' +
+      '<p>Treadline is an open-source pure pursuit path follower for tank drives in FTC, made by ' +
       '<a href="' + TEAM + '" rel="noopener">FTC team #6417 Blu Cru</a>. MIT license.</p>' +
       '<ul>' +
       '<li><a href="' + link(VISUALIZER) + '">Visualizer</a></li>' +

@@ -1,4 +1,4 @@
-// Line icons, drawn for Blu Pathing on a 24 x 24 grid (no icon library, nothing fetched).
+// Line icons, drawn for Treadline on a 24 x 24 grid (no icon library, nothing fetched).
 // Every icon is stroke-only in the current text colour unless a shape says fill.
 
 function gear() {

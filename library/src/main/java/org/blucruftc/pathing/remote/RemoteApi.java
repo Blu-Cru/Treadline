@@ -21,13 +21,13 @@ import java.util.Map;
 
 /**
  * The robot's JSON API (spec section 8), independent of any web server: give it a request's
- * method, the path after {@code /blupathing/api/}, the query parameters and the body, and it
+ * method, the path after {@code /treadline/api/}, the query parameters and the body, and it
  * returns the status, content type and body to send. The robot's web server and the desktop dev
  * robot both sit on top of this class.
  */
 public final class RemoteApi {
     /** Where the API is mounted on the web server. */
-    public static final String BASE_PATH = "/blupathing/api/";
+    public static final String BASE_PATH = "/treadline/api/";
     /** Every response must carry this header (the {@link Response#headers} already include it). */
     public static final String CORS_HEADER = "Access-Control-Allow-Origin";
     public static final String CORS_VALUE = "*";
@@ -94,7 +94,7 @@ public final class RemoteApi {
      * Handles one request. Never throws.
      *
      * @param method HTTP method, any case
-     * @param path   the path after {@code /blupathing/api/}, for example {@code "file"}
+     * @param path   the path after {@code /treadline/api/}, for example {@code "file"}
      * @param query  decoded query parameters (may be null)
      * @param body   the raw request body as text (may be null)
      */
@@ -133,7 +133,7 @@ public final class RemoteApi {
             } else if (p.equals("command")) {
                 return post ? command(body) : wrongMethod("POST", p);
             }
-            return error(404, "There is no '" + p + "' in the Blu Pathing API.");
+            return error(404, "There is no '" + p + "' in the Treadline API.");
         } catch (Exception e) {
             return error(500, "The robot hit an error: " + e);
         }
@@ -237,7 +237,7 @@ public final class RemoteApi {
         Map<String, Object> m = new LinkedHashMap<String, Object>();
         m.put("format", INFO_FORMAT);
         m.put("version", VERSION);
-        m.put("name", "Blu Pathing");
+        m.put("name", "Treadline");
         m.put("dev", dev);
         return json(200, m);
     }
@@ -493,7 +493,7 @@ public final class RemoteApi {
         synchronized (link) {
             RemoteState s = link.getState();
             if (s == null || !link.isActive()) {
-                return error(409, "No Blu Pathing OpMode is running. Start \"Blu Pathing Tuning\" on the Driver Station, then try again.");
+                return error(409, "No Treadline OpMode is running. Start \"Treadline Tuning\" on the Driver Station, then try again.");
             }
             if (command.isSelect() && command.index >= s.menu.size()) {
                 return error(400, "There is no menu item " + command.index + ": the menu has " + s.menu.size() + " items.");

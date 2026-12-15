@@ -1,4 +1,4 @@
-/* Blu Pathing "How it works" interactive demos.
+/* Treadline "How it works" interactive demos.
    Self-contained: the controller below is a small JavaScript copy of the algorithm in
    SPEC.md section 4 and the plant model in section 5. It does not import the visualizer.
    Distances in inches, headings in radians internally and degrees on screen. */

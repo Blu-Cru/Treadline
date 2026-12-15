@@ -23,7 +23,7 @@ import java.io.File;
 import java.util.Arrays;
 
 /**
- * Blu Pathing tuning: one OpMode with a gamepad menu.
+ * Treadline tuning: one OpMode with a gamepad menu.
  *
  * <pre>
  *   dpad up / down   move through the menu
@@ -38,10 +38,10 @@ import java.util.Arrays;
  * and {@code follower.json}.
  *
  * <p>The same screen and buttons are also available from a browser on the robot's Wi-Fi
- * ({@link BluPathingWebServer}): everything shown here is mirrored there, and a button pressed
+ * ({@link TreadlineWebServer}): everything shown here is mirrored there, and a button pressed
  * there counts like a gamepad press. The Driver Station still starts and stops the OpMode.
  */
-@TeleOp(name = "Blu Pathing Tuning", group = "Blu Pathing")
+@TeleOp(name = "Treadline Tuning", group = "Treadline")
 public class Tuning extends LinearOpMode {
     private static final String[] MENU = {
             "Motor directions",
@@ -62,8 +62,8 @@ public class Tuning extends LinearOpMode {
 
     // Browser connection: what this OpMode shows and the button presses it gets back.
     private final RemoteLink remote = RemoteLink.get();
-    private final RemoteState shown = new RemoteState("Blu Pathing Tuning")
-            .screen(RemoteState.SCREEN_MENU, "Blu Pathing Tuning").menu(MENU, 0);
+    private final RemoteState shown = new RemoteState("Treadline Tuning")
+            .screen(RemoteState.SCREEN_MENU, "Treadline Tuning").menu(MENU, 0);
     /** Menu item picked in the browser this loop, or -1. */
     private int remoteSelect = -1;
 
@@ -169,7 +169,7 @@ public class Tuning extends LinearOpMode {
         localizer = new PinpointLocalizer(hardwareMap);
         localizer.resetAndCalibrate();
 
-        telemetry.addLine("Blu Pathing Tuning");
+        telemetry.addLine("Treadline Tuning");
         telemetry.addLine("Keep the robot still, then press START.");
         telemetry.update();
         waitForStart();
@@ -186,7 +186,7 @@ public class Tuning extends LinearOpMode {
                 selected = remoteSelect;
                 a = true;
             }
-            line("Blu Pathing Tuning  (dpad: choose, A: open, B: back)");
+            line("Treadline Tuning  (dpad: choose, A: open, B: back)");
             line();
             for (int i = 0; i < MENU.length; i++) {
                 line((i == selected ? "> " : "   ") + (i + 1) + ". " + MENU[i]);
@@ -217,7 +217,7 @@ public class Tuning extends LinearOpMode {
                 }
                 drive.setPowers(0, 0);
             }
-            screen(RemoteState.SCREEN_MENU, "Blu Pathing Tuning", "up", "Up", "down", "Down", "a", "Open");
+            screen(RemoteState.SCREEN_MENU, "Treadline Tuning", "up", "Up", "down", "Down", "a", "Open");
             shown.menu(MENU, selected);
         }
         drive.setPowers(0, 0);
@@ -361,7 +361,7 @@ public class Tuning extends LinearOpMode {
                 String.format("tauCoast  %.3f s", profile.tauCoast),
                 String.valueOf(profile.measured.get("notes")),
                 saved,
-                "Import robot.json into the Blu Pathing visualizer.");
+                "Import robot.json into the Treadline visualizer.");
     }
 
     // ---------------------------------------------------------------- 4 + 5. auto tuner
@@ -459,7 +459,7 @@ public class Tuning extends LinearOpMode {
         if (count == 0) {
             shown.title = "Follow a path file";
             showResult("No *.path.json files in " + Constants.PATHS_DIR,
-                    "Export a path from the Blu Pathing visualizer and copy it there",
+                    "Export a path from the Treadline visualizer and copy it there",
                     "(Android Studio Device Explorer, or adb push).");
             return;
         }
@@ -507,7 +507,7 @@ public class Tuning extends LinearOpMode {
             try {
                 String base = file.getName().replace(".path.json", "");
                 File logFile = FollowerLogger.timestampedFile(Constants.LOGS_DIR, base);
-                logger = FollowerLogger.toFile(logFile, "Blu Pathing follower log", "path: " + file.getName() + (mirror ? " (mirrored)" : ""),
+                logger = FollowerLogger.toFile(logFile, "Treadline follower log", "path: " + file.getName() + (mirror ? " (mirrored)" : ""),
                         String.format("battery: %.2f V", batteryVoltage()));
                 follower.setLogger(logger);
                 logName = logFile.getName();
@@ -548,7 +548,7 @@ public class Tuning extends LinearOpMode {
                 String.format("Time %.2f s", seconds),
                 String.format("End pose  x %.1f  y %.1f  heading %.1f deg", end.x, end.y, end.getHeadingDegrees()),
                 "Log: " + logName,
-                log ? "Open the log in the Blu Pathing visualizer to replay it." : "");
+                log ? "Open the log in the Treadline visualizer to replay it." : "");
         shown.path = null;
     }
 }

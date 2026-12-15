@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Getting started | Blu Pathing</title>
-<meta name="description" content="Install Blu Pathing in an FTC project, copy the quickstart files and run a first tank drive autonomous.">
+<title>Getting started | Treadline</title>
+<meta name="description" content="Install Treadline in an FTC project, copy the quickstart files and run a first tank drive autonomous.">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,9 +53,9 @@
 }
 
 dependencies {
-    implementation 'com.github.Blu-Cru:BluPathing:main-SNAPSHOT'
+    implementation 'com.github.Blu-Cru:Treadline:main-SNAPSHOT'
 }</code></pre>
-<p><code>main-SNAPSHOT</code> gives you the newest code on the <code>main</code> branch. Blu Pathing has no numbered release yet. When one appears on the <a href="https://github.com/Blu-Cru/BluPathing/releases" rel="noopener">Releases page</a>, put its tag there instead (for example <code>v0.1.0</code>), so the library can't change under you in the middle of a season.</p>
+<p><code>main-SNAPSHOT</code> gives you the newest code on the <code>main</code> branch. Treadline has no numbered release yet. When one appears on the <a href="https://github.com/Blu-Cru/Treadline/releases" rel="noopener">Releases page</a>, put its tag there instead (for example <code>v0.1.0</code>), so the library can't change under you in the middle of a season.</p>
 <p>Keep the lines that are already in the file. Then press <strong>Sync Now</strong> in Android Studio. The first sync takes a minute or two while JitPack builds the library.</p>
 
 <h3>Option B: copy the source</h3>
@@ -73,8 +73,8 @@ dependencies {
 <tr><td><code>Constants.java</code></td><td>Motor names and directions, Pinpoint offsets, follower gains and the robot profile. Edit this first.</td></tr>
 <tr><td><code>FtcTankDrive.java</code></td><td>The left and right motor groups. Runs them open loop and floats at zero power.</td></tr>
 <tr><td><code>PinpointLocalizer.java</code></td><td>Reads the goBILDA Pinpoint through the FTC SDK driver, in inches and radians.</td></tr>
-<tr><td><code>Tuning.java</code></td><td>The <strong>Blu Pathing Tuning</strong> OpMode: one gamepad menu for every test and automatic tuner.</td></tr>
-<tr><td><code>ExampleAuto.java</code></td><td>The <strong>Blu Pathing Example Auto</strong> OpMode: builds a path in code or loads one from a file, with events and red/blue mirroring.</td></tr>
+<tr><td><code>Tuning.java</code></td><td>The <strong>Treadline Tuning</strong> OpMode: one gamepad menu for every test and automatic tuner.</td></tr>
+<tr><td><code>ExampleAuto.java</code></td><td>The <strong>Treadline Example Auto</strong> OpMode: builds a path in code or loads one from a file, with events and red/blue mirroring.</td></tr>
 </tbody></table></div>
 
 <h3>Edit Constants.java</h3>
@@ -111,11 +111,11 @@ public interface Localizer {
 }</code></pre>
 
 <div class="note warn">
-  <p><b>Coordinates.</b> Blu Pathing uses the standard FTC field frame: inches, origin at the center of the field, x and y from -72 to 72. Heading 0 faces +x and counter-clockwise is positive. A localizer has to report in that frame.</p>
+  <p><b>Coordinates.</b> Treadline uses the standard FTC field frame: inches, origin at the center of the field, x and y from -72 to 72. Heading 0 faces +x and counter-clockwise is positive. A localizer has to report in that frame.</p>
 </div>
 
 <h2 id="tune">Step 3: tune</h2>
-<p>On the Driver Station, run the TeleOp OpMode <strong>Blu Pathing Tuning</strong> (in the group "Blu Pathing") and follow the <a href="tuning.html">tuning guide</a>. Do the first two menu items, Motor directions and Localizer, even if you're in a hurry. A reversed motor or a flipped odometry pod looks exactly like a badly tuned controller, and no gain will fix it.</p>
+<p>On the Driver Station, run the TeleOp OpMode <strong>Treadline Tuning</strong> (in the group "Treadline") and follow the <a href="tuning.html">tuning guide</a>. Do the first two menu items, Motor directions and Localizer, even if you're in a hurry. A reversed motor or a flipped odometry pod looks exactly like a badly tuned controller, and no gain will fix it.</p>
 
 <h2 id="first-auto">Step 4: your first autonomous</h2>
 <p>Put the robot in the middle of some open floor. This OpMode drives 48 inches forward, backs up to where it started, then turns to face left.</p>
@@ -129,7 +129,7 @@ import org.blucruftc.pathing.PathBuilder;
 import org.blucruftc.pathing.PathChain;
 import org.blucruftc.pathing.Point;
 
-@Autonomous(name = "First Path", group = "Blu Pathing")
+@Autonomous(name = "First Path", group = "Treadline")
 public class FirstPath extends LinearOpMode {
     @Override
     public void runOpMode() {
@@ -193,7 +193,7 @@ public class FirstPath extends LinearOpMode {
 </div>
 
 <footer id="site-footer">
-  <div class="wrap"><p>Blu Pathing is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/BluPathing">GitHub</a></p></div>
+  <div class="wrap"><p>Treadline is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/Treadline">GitHub</a></p></div>
 </footer>
 <script src="../assets/site.js"></script>
 </body>

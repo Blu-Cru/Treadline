@@ -2,7 +2,7 @@
 // Nothing here runs until a caller asks; the visualizer only calls it after the user connects.
 
 export const DEFAULT_ROBOT_ADDRESS = 'http://192.168.43.1:8080';
-export const API_PATH = '/blupathing/api/';
+export const API_PATH = '/treadline/api/';
 export const REMOTE_FORMAT = 'blucru-remote';
 export const BUTTONS = ['a', 'b', 'x', 'y', 'up', 'down'];
 /** State older than this means no OpMode is publishing (SPEC 8.4). */
@@ -13,7 +13,7 @@ const FILE_RE = new RegExp('^(robot\\.json|follower\\.json|paths/' + NAME + '\\.
 
 /**
  * Where the robot is, by default: the page's own origin when the page itself came from the
- * robot's /blupathing/ folder, otherwise the Control Hub's usual address.
+ * robot's /treadline/ folder, otherwise the Control Hub's usual address.
  * `loc` is window.location or anything with { protocol, origin, pathname }.
  */
 export function defaultAddress(loc) {
@@ -21,7 +21,7 @@ export function defaultAddress(loc) {
   return DEFAULT_ROBOT_ADDRESS;
 }
 export function servedByRobot(loc) {
-  return !!(loc && /^https?:$/.test(loc.protocol || '') && typeof loc.pathname === 'string' && loc.pathname.indexOf('/blupathing/') === 0 && loc.origin);
+  return !!(loc && /^https?:$/.test(loc.protocol || '') && typeof loc.pathname === 'string' && loc.pathname.indexOf('/treadline/') === 0 && loc.origin);
 }
 
 /** Tidy what the user typed: add http://, drop a trailing path. Returns '' when nothing usable is left. */
@@ -44,7 +44,7 @@ export function pathFileRel(name) {
 }
 
 /**
- * kind: 'unreachable' (no answer), 'not-blupathing' (something answered that is not this API),
+ * kind: 'unreachable' (no answer), 'not-treadline' (something answered that is not this API),
  * 'no-opmode' (409: nothing is running to take the command), 'not-found' (404 for a file),
  * 'bad-name' (refused before sending), 'http' (any other error the robot reported).
  */
@@ -68,13 +68,13 @@ export function explainError(err, address, pageProtocol) {
     return { title: 'No robot answered at ' + address + '.',
       hint: 'Check that the robot is on, and that this computer is joined to the robot’s Wi-Fi network (not the school or venue Wi-Fi).' };
   }
-  if (kind === 'not-blupathing') {
-    return { title: 'Something answered at ' + address + ', but it is not a Blu Pathing robot.',
-      hint: 'Check the address. A Control Hub is http://192.168.43.1:8080 and a phone Robot Controller is http://192.168.49.1:8080. The robot’s code also has to include Blu Pathing.' };
+  if (kind === 'not-treadline') {
+    return { title: 'Something answered at ' + address + ', but it is not a Treadline robot.',
+      hint: 'Check the address. A Control Hub is http://192.168.43.1:8080 and a phone Robot Controller is http://192.168.49.1:8080. The robot’s code also has to include Treadline.' };
   }
   if (kind === 'no-opmode') {
     return { title: 'No OpMode is running to take that.',
-      hint: 'Start the “Blu Pathing Tuning” OpMode on the Driver Station (INIT, then START) and try again. Sending and fetching files works without it.' };
+      hint: 'Start the “Treadline Tuning” OpMode on the Driver Station (INIT, then START) and try again. Sending and fetching files works without it.' };
   }
   if (kind === 'not-found') return { title: 'That file is not on the robot.', hint: (err && err.message) || '' };
   return { title: (err && err.message) || 'The robot reported an error.', hint: '' };
@@ -88,7 +88,7 @@ export function blockedByHttps(address, pageProtocol) {
   return pageProtocol === 'https:' && /^http:/i.test(address || '') && !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(address);
 }
 export const HTTPS_HINT = 'This page was loaded over https, and browsers do not let an https page talk to a robot, which only speaks http. '
-  + 'Open the visualizer from the robot itself (' + DEFAULT_ROBOT_ADDRESS + '/blupathing/) or from a local http server on this computer.';
+  + 'Open the visualizer from the robot itself (' + DEFAULT_ROBOT_ADDRESS + '/treadline/) or from a local http server on this computer.';
 
 /** id: the robot's trace id as last seen (null before the first answer). next: the sample index to ask for. */
 export function newTrace() {
@@ -164,14 +164,14 @@ export function createRemote(address, opts) {
     if (!res.ok) {
       let msg = '';
       try { const j = JSON.parse(text); if (j && typeof j.error === 'string') msg = j.error; } catch (e) { /* not this API's error body */ }
-      const kind = res.status === 409 ? 'no-opmode' : !msg ? 'not-blupathing' : res.status === 404 ? 'not-found' : 'http';
+      const kind = res.status === 409 ? 'no-opmode' : !msg ? 'not-treadline' : res.status === 404 ? 'not-found' : 'http';
       throw new RemoteError(kind, msg || 'HTTP ' + res.status + ' from ' + base + '.', res.status);
     }
     return text;
   }
   async function json(method, path, body) {
     const text = await request(method, path, body);
-    try { return JSON.parse(text); } catch (e) { throw new RemoteError('not-blupathing', 'The answer from ' + base + ' was not JSON.'); }
+    try { return JSON.parse(text); } catch (e) { throw new RemoteError('not-treadline', 'The answer from ' + base + ' was not JSON.'); }
   }
   const checkName = (rel, re, what) => {
     if (!isRemoteFileName(rel) || (re && !re.test(rel))) throw new RemoteError('bad-name', '"' + rel + '" is not a file the robot ' + what + '.');
@@ -181,10 +181,10 @@ export function createRemote(address, opts) {
   return {
     address: base,
     trace,
-    /** GET info. Rejects with 'not-blupathing' unless the answer is this API. */
+    /** GET info. Rejects with 'not-treadline' unless the answer is this API. */
     async info() {
       const j = await json('GET', 'info');
-      if (!j || j.format !== REMOTE_FORMAT) throw new RemoteError('not-blupathing', 'The answer from ' + base + ' was not a Blu Pathing robot.');
+      if (!j || j.format !== REMOTE_FORMAT) throw new RemoteError('not-treadline', 'The answer from ' + base + ' was not a Treadline robot.');
       return j;
     },
     /** GET files: { paths: [{name, size, modified}], logs: [...], robot: bool, follower: bool }. */

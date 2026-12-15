@@ -31,7 +31,7 @@ public class RemoteApiTest {
 
     @Before
     public void setUp() throws IOException {
-        root = File.createTempFile("blupathing-remote", "");
+        root = File.createTempFile("treadline-remote", "");
         assertTrue(root.delete());
         assertTrue(root.mkdirs());
         clock = new RemoteLinkTest.Clock();
@@ -93,7 +93,7 @@ public class RemoteApiTest {
         assertEquals(200, r.status);
         assertEquals("application/json; charset=utf-8", r.contentType);
         assertEquals("*", r.headers.get("Access-Control-Allow-Origin"));
-        assertEquals("{\"format\":\"blucru-remote\",\"version\":1,\"name\":\"Blu Pathing\",\"dev\":false}", r.body);
+        assertEquals("{\"format\":\"blucru-remote\",\"version\":1,\"name\":\"Treadline\",\"dev\":false}", r.body);
 
         Map<String, Object> dev = json(new RemoteApi(link, root, true).handle("get", "/info/", null, null));
         assertEquals(Boolean.TRUE, dev.get("dev"));
@@ -326,7 +326,7 @@ public class RemoteApiTest {
     // ---------------------------------------------------------------- state
 
     private RemoteState menuState() {
-        return new RemoteState("Blu Pathing Tuning").screen(RemoteState.SCREEN_MENU, "Blu Pathing Tuning")
+        return new RemoteState("Treadline Tuning").screen(RemoteState.SCREEN_MENU, "Treadline Tuning")
                 .menu(new String[]{"Motor directions", "Localizer", "Characterize robot (automatic)"}, 2)
                 .buttons("a", "Open", "up", "Up", "down", "Down")
                 .line("> 3. Characterize robot (automatic)")
@@ -356,9 +356,9 @@ public class RemoteApiTest {
         clock.ms += 12;
         Map<String, Object> s = json(get("state", "trace", "0"));
         assertEquals(12.0, s.get("ageMs"));
-        assertEquals("Blu Pathing Tuning", s.get("opMode"));
+        assertEquals("Treadline Tuning", s.get("opMode"));
         assertEquals("menu", s.get("screen"));
-        assertEquals("Blu Pathing Tuning", s.get("title"));
+        assertEquals("Treadline Tuning", s.get("title"));
         assertEquals(3, ((List<?>) s.get("menu")).size());
         assertEquals("Localizer", ((List<?>) s.get("menu")).get(1));
         assertEquals(2.0, s.get("selected"));

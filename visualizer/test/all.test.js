@@ -664,7 +664,7 @@ function checkPointsJava(j, type) {
   return { declared, vars };
 }
 section('Java export: points and paths');
-test('Blu Pathing: CommonPoints holds each spot once, then one PathChain per path', () => {
+test('Treadline: CommonPoints holds each spot once, then one PathChain per path', () => {
   const j = exportPointsJava(pointsDoc());
   eq(j, [
     '// close blue (blue alliance)',
@@ -703,7 +703,7 @@ test('6417 builder: the same points, one Point2d[] per path with its builder cal
     'Point2d[] backToShoot = { CommonPoints.toSpike, CommonPoints.toSpikeVia1, CommonPoints.preload };   // .addPurePursuitPath(backToShoot, 5000, true)',
     'Point2d[] park = { CommonPoints.parkStart, CommonPoints.park };   // .addPurePursuitPath(park, 5000, false)',
     '// not supported by this builder: maxPower(0.5)']) ok(j.includes(s + '\n'), 'missing: ' + s + '\n' + j);
-  ok(!j.includes('import ') && !j.includes('PathChain') && !/\bPoint\b/.test(j), 'nothing from the Blu Pathing library\n' + j);
+  ok(!j.includes('import ') && !j.includes('PathChain') && !/\bPoint\b/.test(j), 'nothing from the Treadline library\n' + j);
   eq(checkPointsJava(j, 'Point2d').vars, ['preload', 'toSpike', 'backToShoot', 'park']);
 });
 test('points and paths: a smoothed path is one array between its two named ends, with the reason', () => {
@@ -1083,7 +1083,7 @@ test('auto-tune never makes the cost worse and reports progress', () => {
   note('cost ' + s.baseCost.toFixed(3) + ' -> ' + s.bestCost.toFixed(3) + ' in ' + s.evals + ' sims');
 });
 
-test('brand constant', () => { eq(BRAND, 'Blu Pathing'); });
+test('brand constant', () => { eq(BRAND, 'Treadline'); });
 
 remoteTests();
 
