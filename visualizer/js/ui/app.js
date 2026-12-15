@@ -61,7 +61,7 @@ function renderSettings(body) {
 
 function renderFieldSettings(body) {
   body.append(h('div.sect', null,
-    h('label.check', null, h('input', { type: 'checkbox', checked: S.ui.schematic, dataset: { k: 'schem' }, onchange: (e) => setUi({ schematic: e.target.checked }) }), h('span', null, 'Draw the DECODE schematic (approximate)')),
+    h('label.check', null, h('input', { type: 'checkbox', checked: S.ui.schematic, dataset: { k: 'schem' }, onchange: (e) => setUi({ schematic: e.target.checked }) }), h('span', null, 'Draw the DECODE field (schematic)')),
     h('div.row.wrap', null,
       labelBtn('upload', 'Upload field image', async () => {
         const f = await pickFiles('image/*', true);
@@ -441,7 +441,7 @@ function renderTools() {
 }
 on('ui', renderTools);
 renderTools();
-const renderFieldNote = () => { const el = $('#field-note'); el.textContent = S.ui.schematic ? 'DECODE schematic (approximate)' : ''; el.hidden = !S.ui.schematic; };
+const renderFieldNote = () => { const el = $('#field-note'); el.textContent = S.ui.schematic ? 'DECODE field (schematic)' : ''; el.hidden = !S.ui.schematic; };
 on('ui', renderFieldNote);
 renderFieldNote();
 

@@ -100,15 +100,12 @@ strong, b { font-weight: 700; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .hero-video figcaption { font-size: 0.9rem; line-height: 1.5; color: var(--on-dark-2); margin-top: 10px; }
 .hero-video figcaption strong { color: #fff; }
-.plate { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; gap: 12px 28px; margin: 48px 0 0; padding: 20px 0 24px; border-top: 1px solid rgba(255, 255, 255, 0.18); }
-.plate dt { font-size: 0.8rem; font-weight: 500; color: var(--on-dark-2); }
-.plate dd { margin: 0; font-weight: 700; color: #fff; }
+.hero-about { max-width: 46em; margin: 48px 0 0; padding: 20px 0 28px; border-top: 1px solid rgba(255, 255, 255, 0.18); color: #dbe4f7; }
 @media (max-width: 980px) {
   .hero { padding-top: 36px; }
   .hero-cols { grid-template-columns: 1fr; gap: 32px; }
-  .plate { grid-template-columns: repeat(3, 1fr); justify-content: start; margin-top: 32px; }
+  .hero-about { margin-top: 32px; }
 }
-@media (max-width: 520px) { .plate { grid-template-columns: repeat(2, 1fr); } }
 
 /* ---------- landing: sections ---------- */
 .section { padding: 72px 0; }

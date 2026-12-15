@@ -939,7 +939,13 @@ test('driving into the goal, through a wall, timing out and sharp corners are al
 });
 test('field schematic sanity: goals in the -x corners, mirrored pairs', () => {
   const b = FIELD.obstacles.find((o) => o.id === 'blueGoal'), r = FIELD.obstacles.find((o) => o.id === 'redGoal');
-  ok(b.poly.every((p) => p[0] <= -49 && p[1] <= -49)); ok(r.poly.every((p) => p[0] <= -49 && p[1] >= 49));
+  ok(b.poly.every((p) => p[0] <= -47 && p[1] <= -47)); ok(r.poly.every((p) => p[0] <= -47 && p[1] >= 47));
+  // ramps run along the side walls from the goal to a gate near x = 0, mirrored for red
+  const br = FIELD.ramps.find((o) => o.id === 'blueRamp'), rr = FIELD.ramps.find((o) => o.id === 'redRamp');
+  ok(br.poly.every((p) => p[1] <= -65)); ok(rr.poly.every((p) => p[1] >= 65));
+  eq(FIELD.gates.map((g) => g.id).sort(), ['blueGate', 'redGate']);
+  eq(FIELD.artifacts.length, 24);
+  ok(FIELD.artifacts.every((a) => FIELD.artifacts.some((m) => m.x === a.x && m.y === -a.y && m.color === a.color)));
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -979,12 +985,15 @@ test('every built-in example resolves, simulates to the end, and round-trips', (
     note(ex.id + ': ' + (tr.finishedMs / 1000).toFixed(2) + ' s, ' + tr.segInfo.filter((s) => s.timedOut).length + ' timeout(s)');
   }
 });
-test('the starter the page opens on: three plain named paths and nothing to warn about', () => {
+test('the starter the page opens on: 6417 close blue auto, paths only, nothing to warn about', () => {
   const d = exampleDoc(STARTER);
-  eq(d.segments.map((s) => s.type), ['path', 'path', 'path']);
-  eq(pathNames(d), ['preload', 'toSpike', 'backToShoot']);
+  eq(d.segments.length, 11);
+  ok(d.segments.every((s) => s.type === 'path'), 'paths only');
+  eq(pathNames(d), ['preload', 'spikeMiddle1', 'spikeMiddle2', 'spikeMiddle3', 'firstIntakeCycleIn', 'firstIntakeCycleOut',
+    'restIntakeCycleIn', 'restIntakeCycleOut', 'spikeClose1', 'spikeClose2', 'park']);
   eq(hasSequencing(d), false);
-  ok(d.segments.every((s) => s.smooth.mode === 'none' && s.direction === 'auto' && s.timeoutMs === 5000 && s.maxPower === 1), 'nothing but the defaults');
+  ok(d.segments.every((s) => s.start === null && s.smooth.mode === 'none' && s.timeoutMs === 5000 && s.maxPower === 1), 'joined end to start, defaults otherwise');
+  eq(d.segments.filter((s) => s.direction === 'reverse').length, 3);
   const res = resolveDoc(d);
   eq(res.issues, []);
   const tr = simulate(res, CFG, ROBOT, { maxMs: 60000, coastMs: 1500 });

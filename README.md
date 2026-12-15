@@ -1,5 +1,7 @@
 # Treadline
 
+**[Website](https://blu-cru.github.io/Treadline/)** · **[Open the visualizer](https://blu-cru.github.io/Treadline/visualizer/)** · **[Get started](https://blu-cru.github.io/Treadline/site/docs/getting-started.html)** · **[How pure pursuit works](https://blu-cru.github.io/Treadline/site/docs/how-it-works.html)**
+
 **Pure pursuit path following for tank drives in FTC.** No strafing required: Treadline drives
 forward or in reverse, choosing automatically, and ships with a browser visualizer that
 simulates the real controller, so the path you draw is the path your robot drives.

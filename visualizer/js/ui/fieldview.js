@@ -120,10 +120,13 @@ export function createFieldView(canvas, readout) {
   }
 
   function drawSchematic() {
-    // zone lines: white tape. Edges that lie along a wall are not taped.
     const half = FIELD.half, onWall = (a, b) => (Math.abs(a[0]) === half && a[0] === b[0]) || (Math.abs(a[1]) === half && a[1] === b[1]);
-    ctx.strokeStyle = C.chalk; ctx.lineWidth = Math.max(1.5, 0.45 * view.scale); ctx.lineJoin = 'miter'; ctx.lineCap = 'butt';
+    const tapeW = Math.max(1.5, 0.45 * view.scale);
+    const tapeColor = (c) => (c === 'blue' ? C.goalBlue : c === 'red' ? C.goalRed : C.chalk);
+    // zone lines: tape. Edges that lie along a wall are not taped.
+    ctx.lineJoin = 'miter'; ctx.lineCap = 'butt';
     for (const z of FIELD.zones) {
+      ctx.strokeStyle = tapeColor(z.color); ctx.lineWidth = tapeW;
       ctx.beginPath();
       let pen = false;
       z.poly.forEach((a, k) => {
@@ -135,19 +138,47 @@ export function createFieldView(canvas, readout) {
       });
       ctx.stroke();
     }
+    for (const t of FIELD.tapes) {
+      const a = w2s(t.line[0], t.line[1]), b = w2s(t.line[2], t.line[3]);
+      ctx.strokeStyle = tapeColor(t.color); ctx.lineWidth = tapeW;
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+    // goals
     for (const ob of FIELD.obstacles) {
       poly(ob.poly, true);
       ctx.fillStyle = ob.alliance === 'blue' ? C.goalBlue : C.goalRed; ctx.fill();
       const cx = (ob.poly[0][0] + ob.poly[1][0] + ob.poly[2][0]) / 3, cy = (ob.poly[0][1] + ob.poly[1][1] + ob.poly[2][1]) / 3;
       const s = w2s(cx, cy);
-      if (view.scale > 3.2) label(ob.alliance === 'blue' ? 'blue' : 'red', s[0], s[1], C.chalk, 'center', 10, true, true);
+      if (view.scale > 3.2) label(ob.alliance === 'blue' ? 'blue goal' : 'red goal', s[0], s[1], C.chalk, 'center', 10, true, true);
     }
-    for (const sp of FIELD.spikes) {
-      for (let k = -1; k <= 1; k++) {
-        const s = w2s(sp.x, sp.y + k * 5);
-        ctx.beginPath(); ctx.arc(s[0], s[1], Math.max(2, 2.5 * view.scale), 0, 7);
-        ctx.fillStyle = k === 0 ? C.green : C.purple; ctx.fill();
+    // ramps: where scored artifacts roll down the side wall to the gate
+    for (const r of FIELD.ramps) {
+      poly(r.poly, true);
+      ctx.fillStyle = C.panel; ctx.fill();
+      ctx.strokeStyle = C.chalk2; ctx.lineWidth = 1; ctx.stroke();
+      // a rail down the middle, in the alliance colour
+      const ys = r.poly.map((p) => p[1]), xs = r.poly.map((p) => p[0]);
+      const my = (Math.min(...ys) + Math.max(...ys)) / 2;
+      const a = w2s(Math.min(...xs) + 23, my), b = w2s(Math.max(...xs) - 1, my);
+      ctx.strokeStyle = r.alliance === 'blue' ? C.goalBlue : C.goalRed; ctx.lineWidth = Math.max(1.5, 0.8 * view.scale);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      if (view.scale > 3.2) { const s = w2s(-24, my); label('ramp', s[0], s[1], C.chalk, 'center', 10, true, true); }
+    }
+    for (const g of FIELD.gates) {
+      poly(g.poly, true);
+      ctx.fillStyle = C.chalk; ctx.fill();
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.stroke();
+      if (view.scale > 3.2) {
+        const ys = g.poly.map((p) => p[1]);
+        const inner = g.alliance === 'blue' ? Math.max(...ys) : Math.min(...ys);
+        const s = w2s(g.poly[0][0] + 4, inner + (g.alliance === 'blue' ? -1.5 : 1.5));
+        label('gate', s[0], s[1], C.chalk, 'left', 10, true, true);
       }
+    }
+    for (const art of FIELD.artifacts) {
+      const s = w2s(art.x, art.y);
+      ctx.beginPath(); ctx.arc(s[0], s[1], Math.max(2, 2.5 * view.scale), 0, 7);
+      ctx.fillStyle = art.color === 'green' ? C.green : C.purple; ctx.fill();
     }
     for (const a of FIELD.aimPoints) {
       const s = w2s(a.x, a.y);
@@ -156,8 +187,10 @@ export function createFieldView(canvas, readout) {
     if (view.scale > 2.5) {
       let s = w2s(-46, 0); label('launch zone', s[0], s[1], C.chalk2, 'center', 10);
       s = w2s(63, 0); label('launch', s[0], s[1], C.chalk2, 'center', 10);
-      s = w2s(60, -60); label('blue load', s[0], s[1], C.chalk2, 'center', 10);
-      s = w2s(60, 60); label('red load', s[0], s[1], C.chalk2, 'center', 10);
+      s = w2s(60, -58); label('blue load', s[0], s[1], C.chalk2, 'center', 10);
+      s = w2s(60, 58); label('red load', s[0], s[1], C.chalk2, 'center', 10);
+      s = w2s(39, -33); label('red base', s[0], s[1], C.chalk2, 'center', 10);
+      s = w2s(39, 33); label('blue base', s[0], s[1], C.chalk2, 'center', 10);
     }
   }
 
@@ -253,7 +286,10 @@ export function createFieldView(canvas, readout) {
           // A path's name sits at its end point, which is the spot the export names after it.
           cursor = raw[raw.length - 1];
           const q = w2s(cursor[0], cursor[1]);
-          if (view.scale > 2.2) label(src.name || String(i + 1), q[0] + 10, q[1] + 12, selected ? col : C.chalk2, 'left', 11, selected);
+          // With many paths the names pile up, so only the selected one is named until the
+          // user zooms in.
+          const fewPaths = S.doc.segments.filter((x) => x.type === 'path').length <= 4;
+          if (view.scale > 2.2 && (selected || fewPaths || view.scale > 7)) label(src.name || String(i + 1), q[0] + 10, q[1] + 12, selected ? col : C.chalk2, 'left', 11, selected);
         }
       } else if (s.type === 'turnToPoint') {
         const q = w2s(s.x, s.y), c = w2s(cursor[0], cursor[1]);

@@ -4,18 +4,34 @@
 const path = (waypoints, extra) => ({ type: 'path', start: null, waypoints, smooth: { mode: 'none', radius: 6 },
   direction: 'auto', timeoutMs: 5000, maxPower: 1, markers: [], ...(extra || {}) });
 
-/** What the page opens on: three plain paths, nothing else. */
+/**
+ * What the page opens on: every path of 6417's close blue autonomous (CloseBlueAuto.java in the
+ * Decode repo), in the order the robot drives them, with one repeat of the gate cycle. In the robot
+ * code the drive from the shooting spot to the gate is two paths, so the robot stops in between;
+ * here each is one path, so it only stops where it shoots or intakes. Paths only:
+ * the shooting and intaking between them, and the short timeouts tuned on the robot, live in the
+ * robot code.
+ */
 export const STARTER = {
-  id: 'three_paths',
-  title: 'Three plain paths',
-  blurb: 'What the visualizer opens on: off the goal, out to a spike mark, and back to a shooting spot.',
-  paths: ['preload', 'toSpike', 'backToShoot'],
+  id: 'close_blue_auto',
+  title: '6417 close blue auto',
+  blurb: 'What the visualizer opens on: every path of 6417\u2019s DECODE close blue autonomous, from the preload shot to the park.',
+  paths: ['preload', 'spikeMiddle1', 'spikeMiddle2', 'spikeMiddle3', 'firstIntakeCycleIn', 'firstIntakeCycleOut',
+    'restIntakeCycleIn', 'restIntakeCycleOut', 'spikeClose1', 'spikeClose2', 'park'],
   doc: {
-    name: 'three_paths', alliance: 'blue', startPose: { x: -53.66, y: -51.5, heading: 49.8 },
+    name: 'close_blue_auto', alliance: 'blue', startPose: { x: -53.66, y: -51.5, heading: 49.8 },
     segments: [
       path([[-41.27, -38.87]]),
-      path([[-15.95, -28.63], [9.19, -24.39]]),
-      path([[-4, -12]]),
+      path([[-28.59, -33.25], [-15.95, -28.63], [2.35, -19.18], [9.19, -24.39]]),
+      path([[10.95, -32.45], [10.55, -45.45], [9, -56.29]]),
+      path([[13.37, -51.53], [11.04, -29.45], [-4, -12]], { direction: 'reverse' }),
+      path([[12.58, -44.51], [11.43, -49.47], [8.13, -59.38]]),
+      path([[13.37, -51.53], [4, -29.45], [-4, -12]], { direction: 'reverse' }),
+      path([[12.58, -44.51], [11.43, -49.47], [8.13, -59.38]]),
+      path([[13.37, -51.53], [4, -29.45], [-4, -12]], { direction: 'reverse' }),
+      path([[-7.07, -32.91], [-12.8, -56.74]]),
+      path([[-16.49, -13.61]]),
+      path([[-16.49, -45]]),
     ],
     config: {}, robot: {},
   },
