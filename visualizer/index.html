@@ -29,16 +29,13 @@
         <div id="explain" hidden></div>
       </div>
       <div id="field-foot"><span id="readout" aria-live="off">x –  y –</span><span id="field-note"></span></div>
-    </div>
-    <div id="playbar" class="panel">
-      <button id="play" class="icon-btn" type="button" aria-label="Play"></button>
-      <div id="scrub-wrap">
-        <div id="strip" aria-hidden="true"></div>
+      <div id="playbar">
+        <button id="play" class="icon-btn" type="button" aria-label="Play"></button>
         <input id="scrub" type="range" min="0" max="1000" step="20" value="0" aria-label="Simulation time">
+        <div id="time-label"></div>
+        <select id="speed" aria-label="Playback speed" data-tip="Playback speed"></select>
+        <button id="charts-toggle" type="button" aria-pressed="false"></button>
       </div>
-      <div id="time-label"></div>
-      <select id="speed" aria-label="Playback speed" data-tip="Playback speed"></select>
-      <button id="charts-toggle" type="button" aria-pressed="false"></button>
     </div>
     <div id="charts-card" class="panel" hidden>
       <canvas id="charts" aria-label="Charts: wheel power, speed and cross-track error over time"></canvas>

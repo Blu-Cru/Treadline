@@ -5,7 +5,31 @@ const path = (waypoints, extra) => ({ type: 'path', start: null, waypoints, smoo
   direction: 'auto', timeoutMs: 5000, maxPower: 1, markers: [], ...(extra || {}) });
 
 /**
- * What the page opens on: every path of 6417's close blue autonomous (CloseBlueAuto.java in the
+ * What the page opens on the first time: an example autonomous on the BIOBUZZ field, drawn by
+ * 6417. It starts against the audience wall on red's side, takes POLLEN from the garden, shoots
+ * at the far HIVE, works both FLOWERS on red's side and parks in the loading zone.
+ */
+export function firstDoc() {
+  const p = (name, waypoints, direction) => ({ type: 'path', name, start: null, waypoints, smooth: { mode: 'none', radius: 6 },
+    direction: direction || 'auto', timeoutMs: 5000, maxPower: 1, markers: [] });
+  return {
+    name: 'ExamplePath', alliance: 'red', startPose: { x: -10.75, y: -63.2, heading: 90 },
+    segments: [
+      p('IntakeFromGarden', [[-36, -42], [-60, -50], [-60, -63]]),
+      p('ShootFarHive1', [[-40, 13], [-24, 49]]),
+      { type: 'turn', heading: 90, timeoutMs: 1000 },
+      p('IntakeAndShootFarFlower', [[-24, 59]]),
+      p('SetupCloseFlower', [[-36, 28], [-39, -32]]),
+      p('IntakeCloseFlower', [[-49, -24], [-60, -24]]),
+      p('ShootCloseFlower', [[-34, 52]], 'reverse'),
+      p('ParkPath', [[-58, 53]]),
+    ],
+    config: {}, robot: {}, field: 'biobuzz',
+  };
+}
+
+/**
+ * First in File > Examples: every path of 6417's close blue autonomous (CloseBlueAuto.java in the
  * Decode repo), in the order the robot drives them, with one repeat of the gate cycle. In the robot
  * code the drive from the shooting spot to the gate is two paths, so the robot stops in between;
  * here each is one path, so it only stops where it shoots or intakes. Paths only:
@@ -15,7 +39,7 @@ const path = (waypoints, extra) => ({ type: 'path', start: null, waypoints, smoo
 export const STARTER = {
   id: 'close_blue_auto',
   title: '6417 close blue auto',
-  blurb: 'What the visualizer opens on: every path of 6417\u2019s DECODE close blue autonomous, from the preload shot to the park.',
+  blurb: 'Every path of 6417\u2019s DECODE close blue autonomous, from the preload shot to the park.',
   paths: ['preload', 'spikeMiddle1', 'spikeMiddle2', 'spikeMiddle3', 'firstIntakeCycleIn', 'firstIntakeCycleOut',
     'restIntakeCycleIn', 'restIntakeCycleOut', 'spikeClose1', 'spikeClose2', 'park'],
   doc: {

@@ -4,7 +4,7 @@ import { resolveDoc, mirrorDoc, cloneDoc, newDoc, toPathFile, fromPathFile, path
 import { simulate } from '../core/sim.js';
 import { computeWarnings } from '../core/collision.js';
 import { setField } from '../core/field.js';
-import { STARTER, exampleDoc } from '../core/examples.js';
+import { firstDoc } from '../core/examples.js';
 
 const STORAGE_KEY = 'blucru-pathing-visualizer.v1';
 const UNDO_LIMIT = 200;
@@ -15,11 +15,13 @@ export function emit(evt, arg) { for (const fn of listeners[evt] || []) fn(arg);
 
 export const S = {
   doc: newDoc(),
-  sel: { seg: -1, wp: -1 },      // seg: index, or -1 for none; wp: waypoint index in that path, -1 none
+  // seg: index, or -1 for none; wp: waypoint index in that path, -1 none; start: the start pose is selected (seg is -1)
+  sel: { seg: -1, wp: -1, start: false },
   // view: what the right panel shows ('props', 'warnings', 'remote', 'settings', 'gains', 'profile', 'field', 'log', 'tune').
   ui: { snap: 1, rotation: 0, ghost: false, explain: false, speed: 1, schematic: true, bgOpacity: 0.8, bgImage: null,
     view: 'props', charts: false, leftCollapsed: false, rightCollapsed: false, liveOnField: true,
     sequencing: false,           // Settings switch: offer waits, events and markers (off: paths and turns only)
+    fieldLabels: false,          // field "more" menu: zone names, axes, wall coordinates and the fine grid
     exportTarget: 'library' },   // "Points and paths" export: 'library' or 'sixwheel'
   resolved: null, mirrored: null, cfg: null, robot: null, trace: null, warnings: [],
   time: 0, playing: false,
@@ -128,7 +130,12 @@ export function setUi(patch) {
   emit('ui');
 }
 export function select(seg, wp) {
-  S.sel = { seg, wp: wp === undefined ? -1 : wp };
+  S.sel = { seg, wp: wp === undefined ? -1 : wp, start: false };
+  emit('sel');
+}
+/** Select the start pose: it is edited in the properties panel like a step. */
+export function selectStart() {
+  S.sel = { seg: -1, wp: -1, start: true };
   emit('sel');
 }
 export function setTime(t, keepPlaying) {
@@ -162,7 +169,7 @@ export function init() {
       }
     }
   } catch (e) { console.warn('Autosave could not be restored', e); }
-  if (!restored) S.doc = exampleDoc(STARTER);
+  if (!restored) S.doc = firstDoc(); // 6417's BIOBUZZ example path; more examples are under File
   S.sel = { seg: S.doc.segments.length ? 0 : -1, wp: -1 };
   recompute();
   undoStack = [snap()];

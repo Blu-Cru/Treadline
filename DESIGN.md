@@ -50,28 +50,47 @@ colour of the path the user draws. Text on gold is navy. Red and blue on the fie
 
 ## The visualizer
 
-The visualizer should look calm to someone opening it for the first time: a few roomy panels,
-big controls, and nothing advanced on screen until it is asked for.
+The visualizer is for drawing paths quickly, so it should look calm: an almost bare field, a
+list of names, a handful of plain controls, and nothing advanced on screen until it is asked
+for. When in doubt, leave it off the screen and put it in a tooltip, a "More" group, a menu or
+Settings.
 
 - Three rounded panels on the navy background with 12px between them: the steps on the left,
-  the field with the playback bar under it in the middle, the properties of the selected step
-  on the right. Panels are navy 2 with a thin border and 12px corners; controls have 8px
+  the field with the playback bar along its foot in the middle, the properties of the selected
+  step on the right. Panels are navy 2 with a thin border and 12px corners; controls have 8px
   corners. Colours stay solid (no gradients, glows or blur); menus and dialogs may cast a
   plain shadow.
-- Room: controls are 36px tall and never under 34px, list rows are 48px or more, panels are
-  padded 16px, and groups inside a panel are 14-16px apart.
-- First screen: steps, field, playback, properties, and that is all. Charts open from the
-  "Charts" button on the playback bar. Follower gains, the robot profile and the lab tools
-  open from Settings. A warnings indicator appears in the top bar only when there is a
-  warning, and the robot connection opens from "Robot". A new feature goes behind one of
-  these, not into the first screen.
+- Only the panels have an outline. Inside a panel, things are set apart by space, not by rules,
+  boxes or nested cards. Inputs are a filled shape with no border until they are pointed at.
+- Room: controls are 36px tall and never under 34px, list rows are 36px, panels are padded
+  16px, and groups inside a panel are 16px apart.
+- It opens on an empty BIOBUZZ field with the robot at its start and a few quiet words in the
+  steps panel ("Click the field to add a point."). No example is loaded; the examples are
+  under File.
+- Top bar: wordmark, File, the name, undo and redo, then Export, Robot and Settings. Share is
+  in the File menu and Help is in Settings (and on the `?` key). A warnings indicator appears
+  only when there is a warning.
+- Steps: one line each. "Start" with its x, y and heading, then each path's name with its
+  simulated time in small muted mono. No icons, no second line. A path driven in reverse gets
+  a small "rev" tag; a step with a warning or a timeout gets a small red dot that says why in
+  its tooltip. "Add step" is the last row.
+- Properties: a label and a control, with no sentence underneath. What the sentence said is a
+  tooltip on the label. A path shows Name, Direction, Corners and its waypoints as plain
+  x / y rows (the remove button shows when the row is pointed at) with "Add point" under
+  them. Its start point, timeout and max power are folded into "More". The step menu and
+  Delete are in the panel header. Selecting "Start" edits the start pose here.
+- Playback: one line. Play, the scrubber, the time as `0.0 / 23.0 s` (the total turns red past
+  30 s), speed, Charts.
+- Charts open from the "Charts" button. Follower gains, the robot profile, the lab tools and
+  the help open from Settings. The robot connection opens from "Robot". A new feature goes
+  behind one of these, not into the first screen.
 - The visualizer is for drawing paths, not for sequencing an autonomous. "Add step" offers
   Path and Turn. Waits, events and markers stay behind the "Sequencing steps" switch in
   Settings, off by default, because teams sequence their subsystems in their own code.
 - Icons are small line icons drawn for Treadline in `visualizer/js/ui/icons.js`: a 24 unit
   grid, 1.75 stroke, round ends, the current text colour. No icon library and no emoji. Every
   icon-only button has a tooltip and an accessible name. Buttons that matter keep a word next
-  to the icon: File, Share, Export, Robot, Add step, Charts.
+  to the icon: File, Export, Robot, Add step, Add point, Charts.
 - Gold: Export is the one gold button in the top bar, and a panel has at most one more
   (Connect, Send this path to the robot, Run auto-tune). The selected row has a gold bar down
   its left edge, the chosen option of a segmented control a gold underline, and a view tool
@@ -90,6 +109,19 @@ big controls, and nothing advanced on screen until it is asked for.
 - Lookahead circle: thin dashed white line. Goal point: gold diamond (white dot in the site
   diagrams, where the path is already gold).
 - Goals and loading zones use alliance blue and red. Artifacts keep their real purple and green.
+- In the visualizer only the selected path is drawn at full strength, with its waypoint dots
+  and numbers (and a small ring where it begins, which moves the end of the path before it).
+  The other paths are a thin, dim gold line with nothing on it; clicking one selects it. With
+  nothing selected every path is a plain medium line.
+- At time zero with playback stopped the visualizer shows the robot at the start pose and
+  nothing else from the simulation. Once it plays or the scrubber leaves zero it shows the
+  robot, the trail driven so far, the lookahead circle and the goal point. Explain mode shows
+  everything, including the trail still to come.
+- No text is printed on the visualizer's field by default: no zone or structure names, no
+  axis arrows, no wall coordinates, no path names, and no fine grid unless snap is 3 in or
+  more. "Field labels" in the field's "more" menu brings them back. The cursor readout and
+  the field picker sit under the field. The start pose is a white dot; its heading knob
+  appears when the start is selected.
 - Chart series: left wheel blue `#4a90f0`, right wheel orange `#ff9e57`, speed white,
   cross-track error gold.
 - A replayed log is orange `#ff9e57` (dashed in the charts). The real robot, live from the Robot panel, is

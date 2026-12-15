@@ -12,7 +12,7 @@ import { encodePlain, decodePlain, utf8Encode, utf8Decode, b64urlEncode, b64urlD
 import { parseLog, traceToLogCsv } from '../js/core/logs.js';
 import { createTuner, runCost } from '../js/core/autotune.js';
 import { BRAND } from '../js/core/brand.js';
-import { EXAMPLES, STARTER, exampleDoc } from '../js/core/examples.js';
+import { EXAMPLES, STARTER, exampleDoc, firstDoc } from '../js/core/examples.js';
 import { FIELD, FIELDS, setField } from '../js/core/field.js';
 import { remoteTests } from './remote.test.js';
 
@@ -1005,7 +1005,28 @@ test('every built-in example resolves, simulates to the end, and round-trips', (
     note(ex.id + ': ' + (tr.finishedMs / 1000).toFixed(2) + ' s, ' + tr.segInfo.filter((s) => s.timedOut).length + ' timeout(s)');
   }
 });
-test('the starter the page opens on: 6417 close blue auto, paths only, nothing to warn about', () => {
+test('the page opens on 6417’s BIOBUZZ example path', () => {
+  const d = firstDoc();
+  eq(d.field, 'biobuzz');
+  eq(d.alliance, 'red');
+  eq(d.startPose, { x: -10.75, y: -63.2, heading: 90 });
+  eq(d.segments.map((s) => s.type), ['path', 'path', 'turn', 'path', 'path', 'path', 'path', 'path']);
+  eq(pathNames(d).filter(Boolean), ['IntakeFromGarden', 'ShootFarHive1', 'IntakeAndShootFarFlower', 'SetupCloseFlower',
+    'IntakeCloseFlower', 'ShootCloseFlower', 'ParkPath']);
+  eq(hasSequencing(d), false);
+  ok(d.segments.filter((s) => s.type === 'path').every((s) => s.start === null), 'every path is joined to the one before');
+  ok(FIELDS[d.field], 'a field the visualizer can draw');
+  const res = resolveDoc(d);
+  eq(res.issues, []);
+  const tr = simulate(res, CFG, ROBOT, { maxMs: 60000, coastMs: 1500 });
+  eq(tr.x[0], -10.75); eq(tr.y[0], -63.2);
+  ok(tr.finishedMs !== null && tr.finishedMs < 30000, 'finishes inside autonomous');
+  eq(fromPathFile(serializePathFile(d)), d, 'the field and the names survive a save and reopen');
+  ok(firstDoc() !== firstDoc(), 'a fresh copy every time');
+  // The examples are DECODE paths: their docs name no field, which means DECODE.
+  for (const ex of [STARTER, ...EXAMPLES]) ok(!('field' in exampleDoc(ex)), ex.id + ' has no field');
+});
+test('the close blue auto example: 6417\u2019s paths only, nothing to warn about', () => {
   const d = exampleDoc(STARTER);
   eq(d.segments.length, 11);
   ok(d.segments.every((s) => s.type === 'path'), 'paths only');

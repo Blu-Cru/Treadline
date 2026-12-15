@@ -53,9 +53,10 @@
 }
 
 dependencies {
-    implementation 'com.github.Blu-Cru:Treadline:&lt;tag&gt;'
+    implementation 'com.github.Blu-Cru:Treadline:main-SNAPSHOT'
 }</code></pre>
-<p>Replace <code>&lt;tag&gt;</code> with a release tag from the <a href="https://github.com/Blu-Cru/Treadline" rel="noopener">GitHub repository</a>. Keep the lines that are already in the file. Then press <strong>Sync Now</strong> in Android Studio.</p>
+<p><code>main-SNAPSHOT</code> gives you the newest code on the <code>main</code> branch. Treadline has no numbered release yet. When one appears on the <a href="https://github.com/Blu-Cru/Treadline/releases" rel="noopener">Releases page</a>, put its tag there instead (for example <code>v0.1.0</code>), so the library can't change under you in the middle of a season.</p>
+<p>Keep the lines that are already in the file. Then press <strong>Sync Now</strong> in Android Studio. The first sync takes a minute or two while JitPack builds the library.</p>
 
 <h3>Option B: copy the source</h3>
 <p>If you'd rather read and change the code, or your build has no internet, copy the folder <code>library/src/main/java/org</code> into <code>TeamCode/src/main/java/</code>, so the files land in:</p>

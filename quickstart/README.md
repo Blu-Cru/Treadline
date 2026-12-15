@@ -32,11 +32,12 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.Blu-Cru:Treadline:<tag>'
+    implementation 'com.github.Blu-Cru:Treadline:main-SNAPSHOT'
 }
 ```
 
-Replace `<tag>` with a release tag from https://github.com/Blu-Cru/Treadline.
+`main-SNAPSHOT` is the newest code on the `main` branch. Treadline has no numbered release yet; when one
+appears at https://github.com/Blu-Cru/Treadline/releases, use its tag instead (for example `v0.1.0`).
 
 Option B, copy the source. Copy `library/src/main/java/org` into
 `TeamCode/src/main/java/` so the files land in `TeamCode/src/main/java/org/blucruftc/pathing/`.

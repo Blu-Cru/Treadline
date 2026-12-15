@@ -6,7 +6,7 @@ import { h, $, clear, download, copyText, pickFiles, readFile, toast, modal, fmt
 import { icon } from './icons.js';
 import { createFieldView } from './fieldview.js';
 import { createCharts } from './charts.js';
-import { createPanels, stepTitle, addStep, SEQUENCING_LABEL } from './panels.js';
+import { createPanels, addStep, SEQUENCING_LABEL } from './panels.js';
 import { createRobot } from './robot.js';
 import { serializePathFile, toPathFile, fromPathFile, mirrorDoc, newDoc, fileSafeName, parseRobotFile, parseFollowerFile, hasSequencing } from '../core/pathfile.js';
 import { exportLibraryJava, exportSixWheelJava, exportPointsJava } from '../core/exportJava.js';
@@ -37,27 +37,27 @@ function openView(view, toggle) {
 const tune = { tuner: null, running: false, result: null, timer: null };
 
 function renderSettings(body) {
-  const row = (view, ic, title, desc) => h('button.nav-row', { type: 'button', dataset: { k: 'nav.' + view }, onclick: () => setUi({ view }) },
-    icon(ic, 20), h('span.nav-text', null, h('span.nav-title', null, title), h('span.nav-desc', null, desc)), icon('chevronRight', 16));
+  const row = (ic, title, tip, onclick, key, note) => h('button.nav-row', { type: 'button', dataset: { k: 'nav.' + key, tip }, onclick },
+    icon(ic, 18), h('span.nav-title', null, title), note ? h('span.nav-note', null, note) : null, icon('chevronRight', 16));
+  const go = (view, ic, title, tip, note) => row(ic, title, tip, () => setUi({ view }), view, note);
   const nGain = Object.keys(S.doc.config || {}).length, nRobot = Object.keys(S.doc.robot || {}).length;
-  const changed = (n) => (n ? ' ' + n + ' changed from the defaults.' : '');
+  const changed = (n) => (n ? n + ' changed' : '');
   body.append(
     h('div.nav-group', null,
       h('h3', null, 'Your robot'),
-      row('gains', 'gauge', 'Follower gains', 'Lookahead, P and D gains, tolerances.' + changed(nGain)),
-      row('profile', 'robot', 'Robot profile', 'Top speed, track width and size of the simulated robot.' + changed(nRobot))),
+      go('gains', 'gauge', 'Follower gains', 'Lookahead, P and D gains, tolerances. Saved with the path.', changed(nGain)),
+      go('profile', 'robot', 'Robot profile', 'Top speed, track width and size of the simulated robot. Saved with the path.', changed(nRobot))),
     h('div.nav-group', null,
       h('h3', null, 'Lab'),
-      row('field', 'image', 'Field background', 'The field drawing, or your own field image.'),
-      row('log', 'history', 'Log replay', S.log ? 'Showing ' + (S.logName || 'a log') + '.' : 'Lay a real run from the robot over the simulation.'),
-      row('tune', 'wand', 'Auto-tune in sim', 'Search for better gains on the simulated robot.')),
+      go('field', 'image', 'Field background', 'The field drawing, or your own field image. Stays in this browser.'),
+      go('log', 'history', 'Log replay', 'Lay a real run from the robot over the simulation.', S.log ? S.logName || 'a log' : ''),
+      go('tune', 'wand', 'Auto-tune in sim', 'Search for better gains on the simulated robot.')),
     h('div.nav-group', null,
       h('h3', null, 'Editor'),
-      h('label.switch-row', null,
+      h('label.switch-row', { title: 'Adds Wait, Wait until and Event to “Add step”, and markers to paths. Leave it off if your own code does the sequencing. Stays in this browser.' },
         h('input', { type: 'checkbox', checked: !!S.ui.sequencing, dataset: { k: 'sequencing' }, onchange: (e) => setUi({ sequencing: e.target.checked }) }),
-        h('span.nav-text', null, h('span.nav-title', null, SEQUENCING_LABEL),
-          h('span.nav-desc', null, 'Adds Wait, Wait until and Event to “Add step”, and markers to paths. Leave it off if your own code does the sequencing.')))),
-    h('p.muted.small.pad', null, 'Gains and the robot profile are saved with the path. The field image, the log and the switch above stay in this browser.'));
+        h('span.nav-title', null, SEQUENCING_LABEL)),
+      row('help', 'Help and shortcuts', 'Where things are, and every keyboard and mouse shortcut (?)', helpDialog, 'help')));
 }
 
 function renderFieldSettings(body) {
@@ -280,7 +280,7 @@ function javaImportDialog(prefill) {
           d.segments.push(s);
         });
       });
-    } else loadDoc(doc);
+    } else loadDoc(S.doc.field ? { ...doc, field: S.doc.field } : doc); // pasted code names no field: keep the one showing
     dlg.close(); field.fit();
     toast('Imported ' + doc.segments.length + ' steps from Java.' + (!S.ui.sequencing && hasSequencing(doc) ? ' Its waits and events are kept; Settings has the switch to edit them.' : ''));
   };
@@ -315,12 +315,14 @@ function helpDialog() {
     ['Drawing', [
       ['Click the field', 'Add a waypoint to the selected path (or start the first path)'],
       ['Shift + click', 'Start a new path'],
-      ['Drag a point', 'Move a waypoint, the start pose, or the point a turn faces'],
-      ['Drag the knob', 'Set the start heading (Shift: 15° steps)'],
+      ['Click a faint path', 'Select it: its waypoints appear'],
+      ['Drag a point', 'Move a waypoint, the start dot, or the point a turn faces. The small ring where a path begins moves the end of the path before it'],
+      ['Click the start dot', 'Select the start pose. Drag the knob that appears to set the heading (Shift: 15° steps)'],
       ['Double-click a path', 'Insert a waypoint there'],
       ['Right-click a waypoint / Delete', 'Delete the waypoint (with none selected, Delete removes the step)'],
       ['Arrow keys', 'Nudge the selected waypoint'],
       ['N', 'New path after the selected step'], ['[ and ]', 'Select the previous / next step'],
+      ['Double-click a step in the list', 'Move the playhead to where that step starts'],
       ['Esc', 'Close a dialog or panel, then deselect'],
     ]],
     ['Playback', [
@@ -341,18 +343,19 @@ function helpDialog() {
     ]],
   ];
   const where = [
-    ['Steps (left)', 'The start pose and your paths, in the order the simulation drives them. “Add step” adds a path or a turn.'],
-    ['Field (middle)', 'Draw here. The buttons on the field set snap, rotate and fit the view; the last one holds ghost, mirror and explain. The bar underneath plays the simulation; “Charts” shows wheel power, speed and cross-track error.'],
-    ['Properties (right)', 'The selected path’s name, direction, corners and waypoints. Timeout and max power are under “More”. With nothing selected, a summary of all the paths.'],
+    ['Steps (left)', 'The start pose, then your paths in the order the simulation drives them, each with its simulated time. “rev” marks a path driven in reverse; a red dot marks one with a warning, and says why when you point at it. “Add step” adds a path or a turn.'],
+    ['Field (middle)', 'Draw here. Only the selected path shows its waypoints; the others are faint lines you can click. The buttons on the field set snap, rotate and fit the view; the last one holds field labels (zone names, axes, wall coordinates, the fine grid), ghost, explain and mirror. The menu under the field picks which field is drawn.'],
+    ['Playback (under the field)', 'Play, or drag the scrubber: the robot drives the paths, leaving a trail, with its lookahead circle and goal point. The total time turns red past 30 s. “Charts” shows wheel power, speed and cross-track error.'],
+    ['Properties (right)', 'The selected path’s name, direction, corners and waypoints. Its start point, timeout and max power are under “More”. Move, duplicate, deselect and delete are at the top of the panel. Point at a label for what it means. With nothing selected, a summary of all the paths.'],
     ['Export', '“Points and paths” writes a CommonPoints class with every spot once and one named path per line, for your own code to run in its own order. The other tabs write everything as one chain, or the path file.'],
-    ['File / Share', 'New, open, save, import Java, and examples. Share copies a link with all the paths in it.'],
+    ['File', 'New, open, save and import Java. The page opens on an empty field; “Examples” has 6417’s close blue autonomous and a few demonstrations. “Share link” copies a link with all the paths in it.'],
     ['Warnings', 'Shows up in the top bar when the simulated run finds something: walls, obstacles, timeouts, sharp corners.'],
     ['Robot', 'Connect to the robot over its Wi-Fi: send paths, fetch tuning results and logs, watch it live and run the tuning menu.'],
-    ['Settings', 'Follower gains, the robot profile, the field image, log replay and auto-tune. “Sequencing steps” brings back waits, events and markers if you want the visualizer to plan the whole autonomous.'],
+    ['Settings', 'Follower gains, the robot profile, the field image, log replay, auto-tune and this help. “Sequencing steps” brings back waits, events and markers if you want the visualizer to plan the whole autonomous.'],
   ];
   modal(BRAND + ' help', h('div.help', null,
     h('p', null, BRAND + ' draws paths for tank (differential) drives and runs them through the same pure pursuit controller the robot uses, against a simple model of the robot. Draw the paths, name them, and export them to your code.'),
-    h('p.muted', null, 'Gold line = the path you drew, dashed where it is set to reverse. Thin white trail = the simulated run, dashed while the robot backs up. Dashed white circle = lookahead, gold diamond = goal point. Green = the real robot, when one is connected. Coordinates are FTC field inches: origin at the centre, heading 0° along +x, counter-clockwise positive.'),
+    h('p.muted', null, 'Gold line = the path you drew, dashed where it is set to reverse; the selected path is the bold one. Once you play or scrub: thin white trail = where the simulated robot has driven, dashed while it backs up; dashed white circle = lookahead; gold diamond = goal point. Green = the real robot, when one is connected. Coordinates are FTC field inches: origin at the centre, heading 0° along +x, counter-clockwise positive.'),
     h('h3', null, 'Where things are'),
     h('dl.where', null, where.map(([k, d]) => [h('dt', null, k), h('dd', null, d)])),
     h('h3', null, 'Keyboard and mouse'),
@@ -375,13 +378,15 @@ function newPath() {
 const tb = {};
 function buildTopbar() {
   tb.file = h('button.tb-btn', { type: 'button', onclick: () => menu(tb.file, [
-    { icon: 'fileNew', label: 'New', desc: 'Start with an empty field', onclick: newPath },
-    { icon: 'folder', label: 'Open…', hint: MOD + 'O', desc: 'A path file, robot.json, follower.json, log or Java', onclick: openFile },
-    { icon: 'download', label: 'Save path file', hint: MOD + 'S', desc: 'Downloads the .path.json', onclick: savePathFile },
+    { icon: 'fileNew', label: 'New', onclick: newPath },
+    { icon: 'folder', label: 'Open…', hint: MOD + 'O', onclick: openFile },
+    { icon: 'download', label: 'Save path file', hint: MOD + 'S', onclick: savePathFile },
     'sep',
-    { icon: 'code', label: 'Import Java…', desc: 'Paste code from either builder', onclick: () => javaImportDialog() },
+    { icon: 'code', label: 'Import Java…', onclick: () => javaImportDialog() },
     { icon: 'book', label: 'Examples…', onclick: examplesDialog },
-  ], { wide: true, label: 'File' }) }, h('span.lbl', null, 'File'), icon('chevronDown', 14));
+    'sep',
+    { icon: 'link', label: 'Share link…', onclick: shareDialog },
+  ], { label: 'File' }) }, h('span.lbl', null, 'File'), icon('chevronDown', 14));
   tb.name = h('input.txt.name', { type: 'text', spellcheck: false, 'aria-label': 'File name', dataset: { tip: 'Name of this set of paths. It becomes the file name.' } });
   tb.name.addEventListener('change', () => mutate((g) => { g.name = tb.name.value.trim() || 'untitled'; }));
   tb.name.addEventListener('keydown', (e) => { if (e.key === 'Enter') tb.name.blur(); if (e.key === 'Escape') { tb.name.value = S.doc.name; tb.name.blur(); } e.stopPropagation(); });
@@ -390,12 +395,10 @@ function buildTopbar() {
   $('#tb-left').append(tb.file, tb.name, h('div.tb-pair', null, tb.undo, tb.redo));
 
   tb.warn = h('button.tb-btn.warn-ind', { type: 'button', onclick: () => openView('warnings', true) });
-  tb.share = labelBtn('link', 'Share', shareDialog, { cls: '.tb-btn.collapsible', tip: 'Copy a link with the whole path in it', aria: 'Share' });
   tb.export = labelBtn('export', 'Export', () => exportDialog(), { cls: '.primary', tip: 'Points and paths as Java, or the path file' });
   tb.robot = h('button.tb-btn.robot-btn', { type: 'button', onclick: () => openView('remote', true) }, h('i.dot'), h('span.lbl', null, 'Robot'));
-  tb.settings = iconBtn('settings', 'Settings: gains, robot profile, lab tools', () => openView('settings', true));
-  tb.help = iconBtn('help', 'Help and shortcuts (?)', helpDialog);
-  $('#tb-right').append(tb.warn, tb.share, tb.export, h('span.tb-sep'), tb.robot, tb.settings, tb.help);
+  tb.settings = iconBtn('settings', 'Settings: gains, robot profile, lab tools, help', () => openView('settings', true));
+  $('#tb-right').append(tb.warn, tb.export, tb.robot, tb.settings);
 }
 function updateTopbar() {
   if (document.activeElement !== tb.name) tb.name.value = S.doc.name;
@@ -428,17 +431,17 @@ function renderTools() {
     SNAPS.map((v) => ({ label: v ? v + ' in' : 'Off', checked: S.ui.snap === v, onclick: () => setUi({ snap: v }) })), { side: 'right', label: 'Snap to grid' }),
   { tipSide: 'right', cls: S.ui.snap ? '.on' : '' });
   // Ghost, mirror and explain are used now and then, so they share one menu. The button is gold while one is on.
-  const moreBtn = iconBtn('more', 'More: ghost, mirror, explain', () => menu(moreBtn, [
+  const moreBtn = iconBtn('more', 'More: field labels, ghost, explain, mirror', () => menu(moreBtn, [
+    { label: 'Field labels', checked: !!S.ui.fieldLabels, onclick: () => setUi({ fieldLabels: !S.ui.fieldLabels }) },
     { label: 'Ghost of the mirrored path', hint: 'G', checked: !!S.ui.ghost, onclick: () => setUi({ ghost: !S.ui.ghost }) },
     { label: 'Explain what the controller is doing', hint: 'E', checked: !!S.ui.explain, onclick: () => setUi({ explain: !S.ui.explain }) },
     'sep',
     { icon: 'mirror', label: 'Mirror to the other alliance', hint: 'M', onclick: mirrorNow },
-  ], { side: 'right', wide: true, label: 'More view tools' }), { tipSide: 'right', cls: S.ui.ghost || S.ui.explain ? '.on' : '' });
+  ], { side: 'right', wide: true, label: 'More view tools' }), { tipSide: 'right', cls: S.ui.ghost || S.ui.explain || S.ui.fieldLabels ? '.on' : '' });
   box.append(
     snapBtn,
     tool('rotate', 'Rotate the view 90° (R). Now ' + S.ui.rotation + '°', () => setUi({ rotation: (S.ui.rotation + 90) % 360 })),
     tool('fit', 'Fit the field in view (F)', () => field.fit()),
-    h('span.tools-sep'),
     moreBtn);
 }
 on('ui', renderTools);
@@ -452,7 +455,7 @@ const renderFieldNote = () => {
   const sel = h('select.field-pick', { title: 'Which field to draw', 'aria-label': 'Field',
     onchange: (e) => mutate((d) => { if (e.target.value === 'decode') delete d.field; else d.field = e.target.value; }) },
     Object.values(FIELDS).map((f) => h('option', { value: f.id, selected: f.id === cur }, f.name)));
-  el.append(h('span', null, 'Field '), sel, h('span', null, ' schematic'));
+  el.append(sel);
 };
 on('ui', renderFieldNote);
 on('doc', renderFieldNote);
@@ -461,7 +464,7 @@ renderFieldNote();
 // ---------------------------------------------------------------------------------------------
 // Playback bar
 // ---------------------------------------------------------------------------------------------
-const slider = $('#scrub'), timeLabel = $('#time-label'), playBtn = $('#play'), strip = $('#strip'), speedSel = $('#speed'), chartsBtn = $('#charts-toggle');
+const slider = $('#scrub'), timeLabel = $('#time-label'), playBtn = $('#play'), speedSel = $('#speed'), chartsBtn = $('#charts-toggle');
 for (const v of [0.25, 0.5, 1, 2, 4]) speedSel.append(h('option', { value: String(v), selected: S.ui.speed === v }, v + 'x'));
 speedSel.addEventListener('change', () => setUi({ speed: parseFloat(speedSel.value) }));
 slider.addEventListener('input', () => setTime(parseFloat(slider.value)));
@@ -498,27 +501,6 @@ function frame(now) {
 // the browser throttles animation frames; drawing itself still happens on animation frames.
 setInterval(() => frame(performance.now()), 16);
 
-function renderStrip() {
-  const tr = S.trace;
-  clear(strip);
-  if (!tr) return;
-  const span = Math.max(AUTO_PERIOD_S * 1000, tr.endMs);
-  let shown = 0;
-  tr.segInfo.forEach((inf, i) => {
-    const s = tr.segments[i];
-    if (inf.startMs === null || s.type === 'event') return;
-    const endMs = inf.endMs === null ? tr.endMs : inf.endMs;
-    strip.append(h('button.blk' + (shown++ % 2 ? '.alt' : '') + (i === S.sel.seg ? '.sel' : '') + (inf.timedOut && s.type !== 'waitUntil' ? '.bad' : ''), {
-      type: 'button', tabIndex: -1,
-      style: { left: (inf.startMs / span * 100) + '%', width: Math.max(0.3, (endMs - inf.startMs) / span * 100) + '%' },
-      dataset: { tip: 'Step ' + (i + 1) + ' · ' + stepTitle(S.doc.segments[i] || s) + ': ' + ((endMs - inf.startMs) / 1000).toFixed(2) + ' s' + (inf.timedOut ? ', timed out' : '') },
-      onclick: () => { select(i, -1); setTime(inf.startMs); } }));
-  });
-  for (const e of tr.events) strip.append(h('i.ev', { style: { left: (e.t / span * 100) + '%' }, title: e.name + ' @ ' + (e.t / 1000).toFixed(2) + ' s' }));
-  strip.append(h('i.limit', { style: { left: (AUTO_PERIOD_S * 1000 / span * 100) + '%' }, title: AUTO_PERIOD_S + ' s autonomous period' }));
-  strip.append(h('i.now', { id: 'strip-now' }));
-  updateTime();
-}
 let playShown = null;
 function updateTime() {
   const tr = S.trace;
@@ -528,20 +510,20 @@ function updateTime() {
   const total = tr ? (tr.finishedMs !== null ? tr.finishedMs : tr.endMs) : 0;
   const i = rowAt(S.time);
   const over = total > AUTO_PERIOD_S * 1000;
-  clear(timeLabel).append(
-    h('div.t-main', null, h('b', null, (S.time / 1000).toFixed(2)), ' / ' + (total / 1000).toFixed(2) + ' s'),
-    h('div.t-sub' + (over ? '.bad' : ''), null, over ? 'over the ' + AUTO_PERIOD_S + ' s limit' : 'of ' + AUTO_PERIOD_S + ' s autonomous'));
+  // "0.0 / 23.0 s", the total in red once it passes the autonomous period.
+  // The trace runs on a moment after the last step while the robot coasts; the label stops at the total.
+  clear(timeLabel).append(h('b', null, (Math.min(S.time, total) / 1000).toFixed(1)), ' / ', h('span' + (over ? '.bad' : ''), null, (total / 1000).toFixed(1) + ' s'));
+  timeLabel.title = (S.time / 1000).toFixed(2) + ' of ' + (total / 1000).toFixed(2) + ' s simulated. '
+    + (over ? 'That is over the ' + AUTO_PERIOD_S + ' s autonomous period.' : 'The autonomous period is ' + AUTO_PERIOD_S + ' s.');
   if (playShown !== S.playing) {
     playShown = S.playing;
     clear(playBtn).append(icon(S.playing ? 'pause' : 'play', 20));
     const label = S.playing ? 'Pause (Space)' : 'Play (Space)';
     playBtn.setAttribute('aria-label', label); playBtn.dataset.tip = label;
   }
-  const now = $('#strip-now');
-  if (now && tr) now.style.left = (S.time / Math.max(AUTO_PERIOD_S * 1000, tr.endMs) * 100) + '%';
   renderExplain(i);
 }
-on('doc', renderStrip); on('sel', renderStrip); on('time', updateTime);
+on('doc', updateTime); on('time', updateTime);
 on('ui', () => { speedSel.value = String(S.ui.speed); renderExplain(rowAt(S.time)); });
 
 // ---------------------------------------------------------------------------------------------
@@ -669,11 +651,15 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-window.addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('dropping'); });
+// The drop-a-file overlay is only for files dragged in from outside. Dragging something inside the
+// page (a waypoint's handle, to reorder it) must not raise it.
+const dragHasFiles = (e) => !!e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0;
+window.addEventListener('dragover', (e) => { if (!dragHasFiles(e)) return; e.preventDefault(); document.body.classList.add('dropping'); });
 window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('dropping'); });
 window.addEventListener('drop', async (e) => {
-  e.preventDefault();
   document.body.classList.remove('dropping');
+  if (!dragHasFiles(e)) return;
+  e.preventDefault();
   for (const f of e.dataTransfer.files) {
     if (/^image\//.test(f.type)) { setUi({ bgImage: await readFile(f, true) }); toast('Field image set'); }
     else openText(await readFile(f), f.name);
@@ -691,7 +677,7 @@ async function loadFromHash() {
 window.addEventListener('hashchange', loadFromHash);
 loadFromHash();
 
-renderStrip();
+updateTime();
 robot.start();
 // Handy for debugging from the console and for automated UI checks.
 window.__app = { S, field, panels, robot, openText, exportDialog, javaImportDialog, loadDoc, mutate, select, setTime, setUi, undo, redo };

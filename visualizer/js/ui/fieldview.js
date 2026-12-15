@@ -1,5 +1,5 @@
 // Field canvas: drawing and mouse editing.
-import { S, on, mutate, commit, select, setTime, poseAt, rowAt } from './store.js';
+import { S, on, mutate, commit, select, selectStart, setTime, poseAt, rowAt } from './store.js';
 import { FIELD, setField } from '../core/field.js';
 import { footprint } from '../core/collision.js';
 import { newSegment } from '../core/pathfile.js';
@@ -26,7 +26,8 @@ export function createFieldView(canvas, readout) {
   function fit() {
     // The view tools float over the left edge: fit the field into what is left and centre it there.
     const gutter = W > 420 ? TOOLS_GUTTER : 0;
-    view.scale = Math.max(1, Math.min((W - gutter) / 158, H / 160));
+    const span = S.ui.fieldLabels ? 160 : 150; // the wall numbers need room outside the wall
+    view.scale = Math.max(1, Math.min((W - gutter) / (span - 2), H / span));
     view.cx = -(gutter / 2) / view.scale; view.cy = 0;
     autoFit = true;
     dirty = true;
@@ -75,7 +76,7 @@ export function createFieldView(canvas, readout) {
     } else bgSrc = null;
     // snap grid (faint), then the seams between tiles every 24 in
     const fine = S.ui.snap >= 3 ? S.ui.snap : 6;
-    if (view.scale * fine >= 9) {
+    if ((S.ui.fieldLabels || S.ui.snap >= 3) && view.scale * fine >= 9) {
       ctx.strokeStyle = C.seam; ctx.globalAlpha = 0.4; ctx.lineWidth = 1; ctx.beginPath();
       for (let v = -72 + fine; v < 72; v += fine) {
         if (Math.abs(v % 24) < 1e-9) continue;
@@ -94,6 +95,7 @@ export function createFieldView(canvas, readout) {
     // perimeter wall
     poly(wall, true);
     ctx.strokeStyle = C.seam; ctx.lineWidth = Math.max(3, 0.8 * view.scale); ctx.lineJoin = 'miter'; ctx.stroke();
+    if (!S.ui.fieldLabels) return; // the bare field; "Field labels" in the more menu adds what follows
     // axes at the origin
     const o = w2s(0, 0);
     for (const [dx, dy, name] of [[1, 0, '+x'], [0, 1, '+y']]) {
@@ -123,6 +125,7 @@ export function createFieldView(canvas, readout) {
     const half = FIELD.half, onWall = (a, b) => (Math.abs(a[0]) === half && a[0] === b[0]) || (Math.abs(a[1]) === half && a[1] === b[1]);
     const tapeW = Math.max(1.5, 0.45 * view.scale);
     const tapeColor = (c) => (c === 'blue' ? C.goalBlue : c === 'red' ? C.goalRed : C.chalk);
+    const LBL = S.ui.fieldLabels; // names of zones and structures
     // zone lines: tape. Edges that lie along a wall are not taped.
     ctx.lineJoin = 'miter'; ctx.lineCap = 'butt';
     for (const z of FIELD.zones) {
@@ -149,14 +152,14 @@ export function createFieldView(canvas, readout) {
       ctx.fillStyle = ob.alliance === 'blue' ? C.goalBlue : C.goalRed; ctx.fill();
       const cx = (ob.poly[0][0] + ob.poly[1][0] + ob.poly[2][0]) / 3, cy = (ob.poly[0][1] + ob.poly[1][1] + ob.poly[2][1]) / 3;
       const s = w2s(cx, cy);
-      if (ob.short && view.scale > 3.2) label(ob.short, s[0], s[1], C.chalk, 'center', 10, true, true);
+      if (LBL && ob.short && view.scale > 3.2) label(ob.short, s[0], s[1], C.chalk, 'center', 10, true, true);
     }
     // things that hang over the tiles (robots drive under them): dashed outlines
     for (const o of FIELD.overhead) {
       poly(o.poly, true);
       ctx.strokeStyle = o.alliance === 'blue' ? C.goalBlue : C.goalRed; ctx.lineWidth = Math.max(1.5, 0.4 * view.scale);
       ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
-      if (o.short && view.scale > 3.2) {
+      if (LBL && o.short && view.scale > 3.2) {
         // named once, between its two halves and clear of the axis labels at the centre
         const xs = o.poly.map((p) => p[0]), s = w2s((Math.min(...xs) + Math.max(...xs)) / 2, -5);
         label(o.short, s[0], s[1], C.chalk2, 'center', 10);
@@ -173,13 +176,13 @@ export function createFieldView(canvas, readout) {
       const a = w2s(Math.min(...xs) + 23, my), b = w2s(Math.max(...xs) - 1, my);
       ctx.strokeStyle = r.alliance === 'blue' ? C.goalBlue : C.goalRed; ctx.lineWidth = Math.max(1.5, 0.8 * view.scale);
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-      if (view.scale > 3.2) { const s = w2s(-24, my); label('ramp', s[0], s[1], C.chalk, 'center', 10, true, true); }
+      if (LBL && view.scale > 3.2) { const s = w2s(-24, my); label('ramp', s[0], s[1], C.chalk, 'center', 10, true, true); }
     }
     for (const g of FIELD.gates) {
       poly(g.poly, true);
       ctx.fillStyle = C.chalk; ctx.fill();
       ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.stroke();
-      if (view.scale > 3.2) {
+      if (LBL && view.scale > 3.2) {
         const ys = g.poly.map((p) => p[1]);
         const inner = g.alliance === 'blue' ? Math.max(...ys) : Math.min(...ys);
         const s = w2s(g.poly[0][0] + 4, inner + (g.alliance === 'blue' ? -1.5 : 1.5));
@@ -195,7 +198,7 @@ export function createFieldView(canvas, readout) {
       const s = w2s(a.x, a.y);
       ctx.strokeStyle = C.chalk; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(s[0] - 4, s[1]); ctx.lineTo(s[0] + 4, s[1]); ctx.moveTo(s[0], s[1] - 4); ctx.lineTo(s[0], s[1] + 4); ctx.stroke();
     }
-    if (view.scale > 2.5) {
+    if (LBL && view.scale > 2.5) {
       for (const l of FIELD.labels) { const s = w2s(l.x, l.y); label(l.text, s[0], s[1], C.chalk2, 'center', 10); }
     }
   }
@@ -225,27 +228,37 @@ export function createFieldView(canvas, readout) {
     ctx.stroke(); ctx.setLineDash([]);
   }
 
+  /**
+   * The paths as drawn. Only the selected path is at full strength, with its waypoints; the
+   * others are a thin dim line to click on. With nothing selected they are all a plain line.
+   */
   function drawPlanned() {
     const res = S.resolved;
     const col = C.paint; // every planned path is the one yellow line
+    const selSeg = S.doc.segments[S.sel.seg];
+    const pathSel = (!!selSeg && selSeg.type === 'path') || !!S.sel.start; // something else has the focus: the rest go dim
     let cursor = [res.startPose.x, res.startPose.y];
+    let owner = null; // the path whose last waypoint is where the next linked path starts
     res.segments.forEach((s, i) => {
       const selected = S.sel.seg === i;
       if (s.type === 'path') {
         const raw = res.raw[i];
         const src = S.doc.segments[i];
-        if (src.start) { // jump from the previous end to a detached start
+        if (selected && src.start) { // jump from the previous end to a detached start
           poly([cursor, raw[0]]); ctx.strokeStyle = C.chalk2; ctx.lineWidth = 1; ctx.setLineDash([2, 4]); ctx.stroke(); ctx.setLineDash([]);
         }
-        if (src.smooth && src.smooth.mode !== 'none' && raw.length > 2) {
+        if (selected && src.smooth && src.smooth.mode !== 'none' && raw.length > 2) {
           poly(raw); ctx.strokeStyle = C.chalk2; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
         }
         if (s.points.length >= 2) {
           poly(s.points);
-          ctx.strokeStyle = col; ctx.lineWidth = selected ? 3.5 : 2;
+          ctx.strokeStyle = col; ctx.lineWidth = selected ? 3.5 : pathSel ? 1.5 : 2;
+          ctx.globalAlpha = selected ? 1 : pathSel ? 0.45 : 0.85;
           ctx.lineJoin = 'round'; ctx.lineCap = s.direction === 'reverse' ? 'butt' : 'round';
           if (s.direction === 'reverse') ctx.setLineDash([8, 5]);
-          ctx.stroke(); ctx.setLineDash([]);
+          ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+        }
+        if (selected && s.points.length >= 2) {
           // direction arrows on the planned line
           let acc = 0, next = 10;
           for (let k = 0; k < s.points.length - 1; k++) {
@@ -273,36 +286,41 @@ export function createFieldView(canvas, readout) {
             label(mk.name, q[0] + 9, q[1] - 9, C.chalk, 'left', 10);
           }
         }
-        // handles
-        raw.forEach((p, k) => {
+        // handles: the selected path's waypoints, and the point it starts from
+        if (selected) raw.forEach((p, k) => {
           const q = w2s(p[0], p[1]);
           const isStart = k === 0;
-          if (isStart && !src.start) return; // linked start: owned by the previous segment / start pose
+          if (isStart && !src.start) {
+            // A linked start belongs to the path before it (or is the start pose, which has its own
+            // handle). Show it as a small ring that moves that path's last waypoint.
+            if (!owner) return;
+            ctx.beginPath(); ctx.arc(q[0], q[1], 4.5, 0, 7);
+            ctx.fillStyle = C.tile; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = C.chalk; ctx.stroke();
+            handles.push({ kind: 'wp', seg: owner.seg, wp: owner.wp, sx: q[0], sy: q[1], r: 9, keepSel: true });
+            return;
+          }
           const wpIndex = k - 1;
-          const isSel = selected && S.sel.wp === wpIndex && !isStart;
-          const r = selected ? 6 : 4;
+          const isSel = S.sel.wp === wpIndex && !isStart;
+          const r = 6;
           ctx.beginPath();
           if (isStart) ctx.rect(q[0] - r, q[1] - r, r * 2, r * 2); else ctx.arc(q[0], q[1], r, 0, 7);
           ctx.fillStyle = isSel ? C.paint : C.chalk; ctx.fill();
           ctx.lineWidth = isSel ? 2 : 1.5; ctx.strokeStyle = C.ink; ctx.stroke();
           handles.push({ kind: isStart ? 'segstart' : 'wp', seg: i, wp: wpIndex, sx: q[0], sy: q[1], r: r + 4 });
-          if (selected && !isStart && view.scale > 2) label(String(k), q[0], q[1] - 14, C.chalk, 'center', 10);
+          if (!isStart && view.scale > 2) label(String(k), q[0], q[1] - 14, C.chalk, 'center', 10);
         });
         if (raw.length) {
-          // A path's name sits at its end point, which is the spot the export names after it.
           cursor = raw[raw.length - 1];
-          const q = w2s(cursor[0], cursor[1]);
-          // With many paths the names pile up, so only the selected one is named until the
-          // user zooms in.
-          const fewPaths = S.doc.segments.filter((x) => x.type === 'path').length <= 4;
-          if (view.scale > 2.2 && (selected || fewPaths || view.scale > 7)) label(src.name || String(i + 1), q[0] + 10, q[1] + 12, selected ? col : C.chalk2, 'left', 11, selected);
+          if (src.waypoints.length) owner = { seg: i, wp: src.waypoints.length - 1 };
+          // A path's name sits at its end point, which is the spot the export names after it.
+          if (selected && S.ui.fieldLabels && view.scale > 2.2) { const q = w2s(cursor[0], cursor[1]); label(src.name || String(i + 1), q[0] + 10, q[1] + 12, col, 'left', 11, true); }
         }
       } else if (s.type === 'turnToPoint') {
         const q = w2s(s.x, s.y), c = w2s(cursor[0], cursor[1]);
-        ctx.strokeStyle = selected ? C.chalk : C.chalk2; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
-        ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = selected ? C.chalk : C.chalk2; ctx.lineWidth = 1;
+        if (selected) { ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.setLineDash([]); }
         ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q[0], q[1], 6, 0, 7); ctx.moveTo(q[0] - 9, q[1]); ctx.lineTo(q[0] + 9, q[1]); ctx.moveTo(q[0], q[1] - 9); ctx.lineTo(q[0], q[1] + 9); ctx.stroke();
-        label((i + 1) + ' face' + (s.reverse ? ' (back)' : ''), q[0] + 11, q[1] - 10, selected ? C.chalk : C.chalk2, 'left', 10);
+        if (selected) label('face' + (s.reverse ? ' (back)' : ''), q[0] + 11, q[1] - 10, C.chalk, 'left', 10);
         handles.push({ kind: 'ttp', seg: i, wp: -1, sx: q[0], sy: q[1], r: 11 });
       } else if (s.type === 'turn' && selected) {
         const c = w2s(cursor[0], cursor[1]), e = w2s(cursor[0] + Math.cos(rad(s.heading)) * 14, cursor[1] + Math.sin(rad(s.heading)) * 14);
@@ -340,14 +358,21 @@ export function createFieldView(canvas, readout) {
     ctx.setLineDash([]);
   }
 
+  /** True once the simulation is playing or the scrubber has left zero. */
+  const simRunning = () => S.playing || S.time > 0;
+
   function drawSim() {
     const tr = S.trace;
     if (!tr || tr.n < 2) return;
+    // At rest at time zero the field shows the drawing only. Once it plays or is scrubbed, the trail
+    // driven so far appears; Explain mode also shows the part still to come.
+    const running = simRunning();
+    if (!running && !S.ui.explain && !S.ui.sequencing) return;
     const now = rowAt(S.time);
     // thin chalk trail: gray for what is still to come, white for what has been driven, dashed in reverse
     ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
-    strokeRuns(tr.x, tr.y, tr.rev, now, tr.n - 1, { color: C.chalk2, width: 1 }, { color: C.chalk2, width: 1, dash: [5, 4] });
-    strokeRuns(tr.x, tr.y, tr.rev, 0, now, { color: C.chalk, width: 1.5 }, { color: C.chalk, width: 1.5, dash: [5, 4] });
+    if (S.ui.explain) strokeRuns(tr.x, tr.y, tr.rev, now, tr.n - 1, { color: C.chalk2, width: 1 }, { color: C.chalk2, width: 1, dash: [5, 4] });
+    if (running || S.ui.explain) strokeRuns(tr.x, tr.y, tr.rev, 0, now, { color: C.chalk, width: 1.5 }, { color: C.chalk, width: 1.5, dash: [5, 4] });
     for (const e of tr.events) {
       const q = w2s(e.x, e.y), past = e.t <= S.time;
       ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[0], q[1] - 12); ctx.strokeStyle = past ? C.paint : C.chalk2; ctx.lineWidth = 1.5; ctx.stroke();
@@ -402,12 +427,14 @@ export function createFieldView(canvas, readout) {
     const c = w2s(sp.x, sp.y);
     const hl = S.robot.length / 2 + 7;
     const k = w2s(sp.x + Math.cos(rad(sp.heading)) * hl, sp.y + Math.sin(rad(sp.heading)) * hl);
-    ctx.strokeStyle = C.chalk; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(k[0], k[1]); ctx.stroke();
-    ctx.beginPath(); ctx.arc(k[0], k[1], 6, 0, 7); ctx.fillStyle = C.panel; ctx.fill(); ctx.strokeStyle = C.chalk; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.beginPath(); ctx.arc(k[0], k[1], 2, 0, 7); ctx.fillStyle = C.chalk; ctx.fill();
-    ctx.beginPath(); ctx.arc(c[0], c[1], 7, 0, 7); ctx.fillStyle = C.chalk; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.stroke();
-    label('S', c[0], c[1] + 0.5, C.ink, 'center', 10, true, true);
-    handles.push({ kind: 'heading', seg: -1, wp: -1, sx: k[0], sy: k[1], r: 11 });
+    const picked = !!S.sel.start || (drag && drag.kind === 'handle' && drag.hd.kind === 'heading');
+    if (picked) { // the knob that sets the start heading
+      ctx.strokeStyle = C.chalk; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(k[0], k[1]); ctx.stroke();
+      ctx.beginPath(); ctx.arc(k[0], k[1], 6, 0, 7); ctx.fillStyle = C.panel; ctx.fill(); ctx.strokeStyle = C.chalk; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(k[0], k[1], 2, 0, 7); ctx.fillStyle = C.chalk; ctx.fill();
+      handles.push({ kind: 'heading', seg: -1, wp: -1, sx: k[0], sy: k[1], r: 11 });
+    }
+    ctx.beginPath(); ctx.arc(c[0], c[1], 6, 0, 7); ctx.fillStyle = picked ? C.paint : C.chalk; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.stroke();
     handles.push({ kind: 'start', seg: -1, wp: -1, sx: c[0], sy: c[1], r: 11 });
   }
 
@@ -416,7 +443,7 @@ export function createFieldView(canvas, readout) {
     if (!tr || !p) return;
     const i = p.i, rev = tr.rev[i] === 1;
     const c = w2s(p.x, p.y);
-    if (isFinite(tr.goalX[i])) {
+    if (isFinite(tr.goalX[i]) && (simRunning() || S.ui.explain)) {
       const g = w2s(tr.goalX[i], tr.goalY[i]);
       ctx.beginPath(); ctx.arc(c[0], c[1], tr.look[i] * view.scale, 0, 7);
       ctx.strokeStyle = C.chalk; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
@@ -426,7 +453,7 @@ export function createFieldView(canvas, readout) {
       if (S.ui.explain) drawExplain(tr, i, p, c, g);
     }
     drawRobot(p.x, p.y, p.h, { stroke: C.chalk, width: 2, treads: C.ink });
-    if (rev) label('reverse', c[0], c[1] + S.robot.width / 2 * view.scale + 12, C.chalk, 'center', 10, true);
+    if (rev && (S.ui.explain || S.ui.fieldLabels)) label('reverse', c[0], c[1] + S.robot.width / 2 * view.scale + 12, C.chalk, 'center', 10, true);
   }
 
   function drawExplain(tr, i, p, c, g) {
@@ -569,7 +596,7 @@ export function createFieldView(canvas, readout) {
     const hd = e.button === 0 ? hitHandle(sx, sy) : null;
     if (hd) {
       drag = { kind: 'handle', hd, sx, sy, moved: false };
-      if (hd.kind === 'wp') select(hd.seg, hd.wp);
+      if (hd.kind === 'wp') { if (!hd.keepSel) select(hd.seg, hd.wp); }
       else if (hd.kind === 'segstart' || hd.kind === 'ttp') select(hd.seg, -1);
     } else {
       const line = e.button === 0 ? hitLine(sx, sy) : null;
@@ -604,7 +631,12 @@ export function createFieldView(canvas, readout) {
     if (!drag) return;
     const d = drag; drag = null;
     canvas.style.cursor = 'default';
-    if (d.kind === 'handle') { if (d.moved) commit(); return; }
+    if (d.kind === 'handle') {
+      if (d.moved) commit();
+      else if (d.hd.kind === 'start' && e.type !== 'pointercancel') selectStart(); // a click, not a drag
+      dirty = true;
+      return;
+    }
     if (d.moved || d.button !== 0 || e.type === 'pointercancel') return;
     const [sx, sy] = local(e);
     if (d.line && !d.shift) { if (S.sel.seg !== d.line.seg) select(d.line.seg, -1); else if (e.altKey) insertOnLine(d.line.seg, s2w(sx, sy)); return; }
@@ -646,6 +678,8 @@ export function createFieldView(canvas, readout) {
   }
 
   const invalidate = () => { dirty = true; };
+  let labelsShown = !!S.ui.fieldLabels;
+  on('ui', () => { if (labelsShown !== !!S.ui.fieldLabels) { labelsShown = !!S.ui.fieldLabels; if (autoFit) fit(); } });
   on('doc', invalidate); on('sel', invalidate); on('time', invalidate); on('ui', invalidate); on('log', invalidate); on('live', invalidate);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
   window.addEventListener('resize', resize);

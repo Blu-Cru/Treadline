@@ -18,6 +18,8 @@ const SHAPES = {
   chevronLeft: '<path d="M15 6l-6 6 6 6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   more: '<path d="M5 12v.1M12 12v.1M19 12v.1" stroke-width="2.5"/>',
+  // three short bars: the usual handle for dragging a row to a new place
+  grip: '<path d="M6 8h12M6 12h12M6 16h12" stroke-width="2"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
