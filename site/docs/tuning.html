@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuning | Treadline</title>
+<meta name="description" content="How to tune Treadline on a tank drive: direction test, localizer test, automatic characterization, the auto PD tuner and the path tuner.">
+<meta name="theme-color" content="#070d2a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../" data-page="tuning">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site-header"></header>
+<noscript>
+  <p class="wrap"><a href="../index.html">Home</a> | <a href="getting-started.html">Get started</a> | <a href="tuning.html">Tuning</a> | <a href="paths.html">Paths</a> | <a href="how-it-works.html">How it works</a> | <a href="api.html">API</a> | <a href="../../visualizer/index.html">Visualizer</a></p>
+</noscript>
+
+<div class="wrap doc">
+<nav id="doc-side" class="doc-side" aria-label="Docs"></nav>
+<main id="main" class="doc-main">
+<h1>Tuning</h1>
+<p class="lede">All of the tuning lives in one OpMode, <strong>Treadline Tuning</strong>, and its menu is in the order you should do it. The first two items check that the robot is wired the way the software thinks it is. The next three drive the robot by themselves and work out the numbers. The last runs a real path.</p>
+
+<div class="note warn">
+  <p><b>Before you start.</b> Use a charged battery, the field tiles you compete on, and the robot at competition weight. The automatic items drive the robot on their own and have no limits beyond the routine itself, so they don't know where your walls are. Give the robot the room each one asks for, and press <strong>STOP</strong> on the Driver Station to abort.</p>
+</div>
+
+<h2 id="opmode">The Treadline Tuning OpMode</h2>
+<p>It's a TeleOp OpMode in the group "Treadline". Select it, press INIT, keep the robot still, then press START. You get this menu on the Driver Station:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Menu item</th><th>What it's for</th><th>Saves</th></tr></thead>
+<tbody>
+<tr><td>1. Motor directions</td><td>Do the motors spin the right way?</td><td></td></tr>
+<tr><td>2. Localizer</td><td>Does the robot know where it is?</td><td></td></tr>
+<tr><td>3. Characterize robot (automatic)</td><td>Measures the drivetrain.</td><td><code>robot.json</code></td></tr>
+<tr><td>4. Tune PD gains (automatic)</td><td>Finds the linear and heading gains.</td><td><code>follower.json</code></td></tr>
+<tr><td>5. Tune path tracking (automatic)</td><td>Optional. Finds <code>kCTE</code> and <code>lookahead</code>.</td><td><code>follower.json</code></td></tr>
+<tr><td>6. Follow a path file</td><td>Runs a path from the visualizer, with an optional log.</td><td>a log CSV</td></tr>
+</tbody></table></div>
+<p><strong>Controls</strong> (gamepad 1): dpad up and down move through the menu, <strong>A</strong> opens an item, <strong>B</strong> goes back. Inside an automatic item, A starts it and B stops it and returns to the menu. The menu also shows the battery voltage.</p>
+<p>Both files are saved in <code>/sdcard/FIRST/blucru-pathing/</code> on the robot.</p>
+
+<h2 id="browser">From the browser</h2>
+<p>You can run this menu from a laptop instead of the gamepad. Start <strong>Treadline Tuning</strong> on the Driver Station as usual, because it still starts and stops the OpMode. Join the laptop to the robot's Wi-Fi, open the visualizer from the robot itself at <code>http://192.168.43.1:8080/treadline/</code>, press <strong>Robot</strong>, then <strong>Connect</strong>, and choose <strong>Tuning</strong>. The robot serves that copy once you have put the <code>visualizer</code> folder in <code>TeamCode/src/main/assets/treadline/</code>. A copy opened from an https website can't reach the robot, because browsers block it.</p>
+<ul>
+  <li>The menu items are buttons. Under them is the same text the Driver Station shows, and the gamepad buttons that work right now, each labelled with what it does.</li>
+  <li>When an item finishes and saves new numbers, the panel offers to pull <code>robot.json</code> or <code>follower.json</code> straight into the visualizer.</li>
+  <li><strong>Files</strong> sends the path you're drawing to the robot for "Follow a path file", and replays the logs it writes. <strong>Live</strong> shows the robot's pose, wheel powers and speed, and draws it on the field in green.</li>
+  <li>Motor directions still needs the gamepad, because its buttons have to be held.</li>
+</ul>
+<p>All of the tuning still happens on the robot. The browser is a second screen and a second set of buttons, so keep the Driver Station in reach for <strong>STOP</strong>. The visualizer has to be loaded over http for this, as <a href="paths.html#send">explained here</a>.</p>
+
+<h2 id="direction">1. Motor directions</h2>
+<p><strong>What it does.</strong> Runs one side of the drive at 0.3 power while you hold a button. Put the robot on blocks or give it room.</p>
+<ul>
+  <li>Hold <strong>dpad left</strong>: the left side should drive forward.</li>
+  <li>Hold <strong>dpad right</strong>: the right side should drive forward.</li>
+  <li>Hold <strong>Y</strong>: both sides forward.</li>
+</ul>
+<p><strong>Why it's first.</strong> The follower sends "left power" and "right power". If a motor is reversed or the sides are swapped, every later step fails in a confusing way.</p>
+<p><strong>Fixing it.</strong> If a side runs backward, flip <code>LEFT_DIRECTION</code> or <code>RIGHT_DIRECTION</code> in <code>Constants.java</code>. If the wrong side moves, swap the names in <code>LEFT_MOTORS</code> and <code>RIGHT_MOTORS</code>. The screen shows the current names and directions.</p>
+
+<h2 id="localizer">2. Localizer</h2>
+<p><strong>What it does.</strong> Lets you drive with the sticks (left stick forward and back, right stick turn) while it shows the pose, the velocity and the Pinpoint's status. <strong>X</strong> zeroes the pose.</p>
+<p><strong>Good results:</strong></p>
+<ul>
+  <li>Drive <strong>forward</strong>: x goes up.</li>
+  <li>Turn <strong>left</strong> (counter-clockwise): heading goes up.</li>
+  <li>Push the robot sideways to its <strong>left</strong>: y goes up.</li>
+  <li>Drive 48 inches along a tape measure: x reads 48.</li>
+</ul>
+<p>If one of these is backwards, flip that pod's direction in <code>Constants.java</code> (<code>PINPOINT_X_DIRECTION</code> or <code>PINPOINT_Y_DIRECTION</code>). If the distance is off, check the pod type and offsets.</p>
+<p>Look at the velocity line too. The controller's D terms use the localizer's speed and turn rate, so they should read near zero when the robot is still and change smoothly when it rolls.</p>
+
+<h2 id="characterization">3. Characterize robot</h2>
+<p><strong>Room needed:</strong> 72 inches of clear floor straight ahead, and room to spin. <strong>Time:</strong> about 90 seconds.</p>
+<p><strong>What it does.</strong> Drives the robot through a set routine and measures how your drivetrain responds, using only the localizer.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Test</th><th>What the robot does</th><th>What it measures</th></tr></thead>
+<tbody>
+<tr><td>Static power</td><td>Creeps: raises power very slowly, forward and back, then turning each way, until the robot moves.</td><td><code>staticPower</code>, the power needed to beat friction, for driving and for turning.</td></tr>
+<tr><td>Speed steps</td><td>Drives out and back at four power levels (0.3, 0.5, 0.7, 0.9), ending near where it started.</td><td><code>vMax</code>, the top speed at full power, and <code>tau</code>, how quickly the robot gets up to speed.</td></tr>
+<tr><td>Coast-down</td><td>Cuts power after each step and rolls to a stop.</td><td><code>tauCoast</code>: how quickly it slows with no power.</td></tr>
+<tr><td>Spin</td><td>Spins in place each way.</td><td><code>trackWidth</code>: the <em>effective</em> track width.</td></tr>
+</tbody></table></div>
+<p><strong>What you get.</strong> The result screen lists <code>trackWidth</code>, <code>vMax</code>, <code>staticPower</code> (with the turning value beside it), <code>tau</code> and <code>tauCoast</code>, and says "Saved to /sdcard/FIRST/blucru-pathing/robot.json".</p>
+<p><strong>Why bother?</strong> Two reasons. The next step uses this profile to work out sensible starting gains for <em>your</em> robot. And the <a href="../../visualizer/index.html">visualizer</a> imports <code>robot.json</code> so its simulation matches your robot instead of a default one. Pull the file off the robot with Android Studio's Device Explorer, or:</p>
+<pre data-lang="sh"><code>adb pull /sdcard/FIRST/blucru-pathing/robot.json</code></pre>
+<p><strong>Good results:</strong></p>
+<ul>
+  <li><strong>It repeats.</strong> Run it twice. The numbers should agree closely. If they don't, look for a slipping wheel, a loose odometry pod or a sagging battery.</li>
+  <li><strong>Static power is small.</strong> It's the fraction of full power needed just to start moving. The placeholder for 6417's robot is 0.05. A much larger number points to a lot of friction in the drivetrain.</li>
+  <li><strong>vMax is believable.</strong> Work out what your gearing predicts (wheel circumference times wheel RPM, divided by 60) and expect the measured value to come in under it.</li>
+  <li><strong>Track width is a bit more than the tape measure says.</strong> Wheels on a tank drive scrub sideways when it turns, and the effective track width includes that.</li>
+</ul>
+<p>The routine reads the battery voltage and scales its measurements to 12 V.</p>
+
+<h2 id="auto-pd">4. Tune PD gains</h2>
+<p><strong>Room needed:</strong> 48 inches straight ahead. <strong>Time:</strong> a few minutes.</p>
+<p><strong>What it does.</strong> The robot shuttles 48 inches forward and back to tune <code>pLinear</code> and <code>dLinear</code>, then turns 90° left and back to tune <code>pHeading</code> and <code>dHeading</code>. Every trial runs through the real follower. It scores each one, changes a gain a little, tries again, and keeps whichever gains score best.</p>
+<ul>
+  <li>The <strong>linear</strong> score adds up settle time, overshoot and final error.</li>
+  <li>The <strong>heading</strong> score does the same for the turns.</li>
+</ul>
+<p><strong>Where it starts.</strong> By default it starts from gains computed from your <code>robot.json</code>, which is why characterization comes first. The screen shows "Start from (X to change)". Press <strong>X</strong> to start from your current gains instead: <code>follower.json</code> if it exists, otherwise the gains in <code>Constants.java</code>.</p>
+<p><strong>What you get.</strong> The result screen shows the best <code>pLinear</code>, <code>dLinear</code>, <code>kSLinear</code>, <code>pHeading</code>, <code>dHeading</code> and <code>kSHeading</code>, plus a line "Cost first -&gt; best" for each stage, and says "Saved to /sdcard/FIRST/blucru-pathing/follower.json". If you stop it early with B, it saves the best gains found so far, as long as at least one trial finished.</p>
+<p><strong>Good results:</strong></p>
+<ul>
+  <li>The cost went down. If "first" and "best" are about the same, the starting gains were already good.</li>
+  <li>Late in the run, the robot gets to the end of each shuttle quickly and stops without rolling past and coming back.</li>
+  <li>On the turns it settles without wagging.</li>
+  <li>The gains are in the same neighbourhood as the defaults in the <a href="api.html#config">config table</a>. A gain that's ten times bigger or smaller usually means a direction or localizer problem from items 1 and 2.</li>
+</ul>
+<p><strong>Using the gains.</strong> You don't have to do anything. <code>Constants.followerConfig()</code> loads <code>follower.json</code> when it exists:</p>
+<pre data-lang="java"><code>Follower follower = new Follower(Constants.followerConfig(), drive, localizer);</code></pre>
+<p>To make the gains permanent, copy the numbers from the result screen into <code>defaultFollowerConfig()</code> in <code>Constants.java</code> and commit it. Then a wiped Control Hub doesn't cost you a tuning session.</p>
+
+<h2 id="path-tuner">5. Tune path tracking (optional)</h2>
+<p><strong>Room needed:</strong> 48 inches ahead and about 16 inches to the left.</p>
+<p><strong>What it does.</strong> Drives an S-curve out and then back in reverse, over and over, to tune the two values that only matter on a curved path: <code>kCTE</code> and <code>lookahead</code>. The score is time plus the average distance off the path plus the final error. The result is saved to <code>follower.json</code> as well.</p>
+<p>The defaults (0.015 and 15 in) are a fine place to stay. Run this if the robot cuts corners or wanders off the line on your real paths.</p>
+
+<h2 id="follow-file">6. Follow a path file</h2>
+<p><strong>What it does.</strong> Lists the <code>*.path.json</code> files in <code>/sdcard/FIRST/blucru-pathing/paths/</code> and runs the one you pick. It's the quickest way to test a path from the visualizer without writing an OpMode.</p>
+<ul>
+  <li><strong>Dpad</strong> chooses a file, <strong>A</strong> runs it, <strong>B</strong> stops it.</li>
+  <li><strong>X</strong> turns logging on or off. With it on, a CSV goes to <code>/sdcard/FIRST/blucru-pathing/logs/</code>.</li>
+  <li><strong>Y</strong> mirrors the path for the other alliance.</li>
+</ul>
+<p>Place the robot on the path's start pose before pressing A. The OpMode sets the localizer to that pose. Named events in the file do nothing here, and <code>waitUntil</code> segments run to their timeout, because no mechanism code is attached.</p>
+<p><strong>Good results.</strong> This is the checklist 6417 used for final validation. Run a path several times and look for:</p>
+<ul>
+  <li>Smooth motion, no jerking</li>
+  <li>No oscillation</li>
+  <li>Reaches the target accurately</li>
+  <li>Good speed the whole way</li>
+</ul>
+<p>Then open the log in the visualizer and compare the real run with the simulated one. The Robot panel's <strong>Replay</strong> button fetches it for you.</p>
+
+<h2 id="manual">Manual tuning tips</h2>
+<p>The automatic steps get you close. If something still looks wrong, or you'd like to understand what the gains do, tune by hand. This is the procedure from 6417's original <code>PurePursuitTuner</code> OpMode, which we used before the automatic tuner existed.</p>
+<div class="note">
+  <p><b>Change gains live.</b> The fields of <code>FollowerConfig</code> are public and the follower reads them every loop, so you can change them while the robot runs. 6417's original code exposed its gains to FTC Dashboard for this, which is much faster than redeploying for every change.</p>
+</div>
+
+<h3>Test paths</h3>
+<p>6417's tuner used four test paths, each good at showing a different problem. Treadline's tuning OpMode doesn't include them, but they take a minute to draw in the visualizer. Save each as a path file and run it with "Follow a path file".</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Path</th><th>Points (inches, from the start)</th><th>What it shows</th></tr></thead>
+<tbody>
+<tr><td>Straight line</td><td>(0, 0) to (80, 0)</td><td>Linear gains: speed, braking, overshoot at the end</td></tr>
+<tr><td>Gentle curve</td><td>(0, 0), (20, 10), (20, 30)</td><td>Heading gains: smooth turning</td></tr>
+<tr><td>Sharp turn</td><td>(0, 0), (30, 0), (30, 30)</td><td>Lookahead: behaviour at a waypoint</td></tr>
+<tr><td>S-curve</td><td>(0, 0), (15, 15), (0, 30), (-15, 45)</td><td>Everything at once</td></tr>
+</tbody></table></div>
+
+<h3>The order</h3>
+<p>Tune one gain at a time, P before D, linear before heading.</p>
+<ol>
+  <li><strong>Linear P</strong> (<code>pLinear</code>) on the <em>straight line</em>, with <code>dLinear</code> set to 0. Goal: the robot follows the path at a good speed.</li>
+  <li><strong>Heading P</strong> (<code>pHeading</code>) on the <em>gentle curve</em>, with <code>dHeading</code> set to 0. Goal: the robot turns smoothly without spinning.</li>
+  <li><strong>Linear D</strong> (<code>dLinear</code>) on the straight line. Goal: remove oscillation without adding jitter.</li>
+  <li><strong>Heading D</strong> (<code>dHeading</code>) on the gentle curve. Goal: smooth rotation without wobble.</li>
+  <li><strong>Lookahead</strong> on the <em>sharp turn</em>. Goal: smooth path following, especially at waypoints.</li>
+  <li><strong>Final validation</strong> on the S-curve and then all four paths.</li>
+</ol>
+<p>When it passes, record your gains: copy them into <code>defaultFollowerConfig()</code> in <code>Constants.java</code>.</p>
+
+<h3>What to change when</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>What you see</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td>Too slow along the path</td><td>Raise <code>pLinear</code></td></tr>
+<tr><td>Too aggressive, overshoots the end</td><td>Lower <code>pLinear</code></td></tr>
+<tr><td>Too slow to turn</td><td>Raise <code>pHeading</code></td></tr>
+<tr><td>Spins or overshoots its heading</td><td>Lower <code>pHeading</code></td></tr>
+<tr><td>Oscillates forward and back</td><td>Raise <code>dLinear</code></td></tr>
+<tr><td>Jerky, jittery or sluggish driving</td><td>Lower <code>dLinear</code></td></tr>
+<tr><td>Wobbles side to side</td><td>Raise <code>dHeading</code></td></tr>
+<tr><td>Jerky rotation</td><td>Lower <code>dHeading</code></td></tr>
+<tr><td>Jerky at waypoints</td><td>Raise <code>lookahead</code></td></tr>
+<tr><td>Cuts corners too much</td><td>Lower <code>lookahead</code></td></tr>
+</tbody></table></div>
+
+<h3>Rules of thumb</h3>
+<ul>
+  <li><strong>Start from the defaults</strong> and change one gain at a time, in small steps. If a change doesn't help, put it back before trying something else.</li>
+  <li><strong>D starts as a fraction of P.</strong> The old tuner suggested starting the linear D at half of the linear P and adjusting from there. 6417's final values ended up lower than that: <code>dLinear</code> 0.0082 against <code>pLinear</code> 0.038.</li>
+  <li><strong>The heading gains have mixed units.</strong> <code>pHeading</code> is power per <em>degree</em> and <code>dHeading</code> is power per <em>radian per second</em>. That's how 6417 tuned them and the library keeps it so the numbers carry over, but it means you can't compare the two directly. Start from the defaults (0.02 and 0.1).</li>
+  <li><strong>Lookahead is usually 8 to 15 inches.</strong> The tuner's notes call 5 inches "likely too small". 6417 finished at 15. A heavier or faster robot generally wants more.</li>
+  <li><strong>Too much D looks like a bad sensor.</strong> D reacts to velocity, and velocity readings are noisy. If the robot buzzes or twitches, lower D before blaming the localizer.</li>
+  <li><strong>Watch the robot, not only the numbers.</strong> The tuner's advice for every stage is the same: the motion should look smooth, with no vibration.</li>
+</ul>
+
+<h3>The other knobs</h3>
+<p>Most teams won't need to touch these, but it helps to know what they are. Each one is explained with a live diagram in <a href="how-it-works.html">how it works</a>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Key</th><th>Raise it if...</th><th>Lower it if...</th></tr></thead>
+<tbody>
+<tr><td><code>kCTE</code></td><td>the robot runs alongside the path without getting back on it</td><td>it weaves across the path</td></tr>
+<tr><td><code>tangentBlendDistance</code></td><td>the robot's nose swings at the very end of a path</td><td>it finishes off to the side of the end point</td></tr>
+<tr><td><code>kSLinear</code>, <code>kSHeading</code></td><td>the robot stalls just short of the target and waits for the timeout</td><td>it hunts back and forth around the target</td></tr>
+<tr><td><code>minSpeedScale</code></td><td>it stalls while turning onto a path</td><td>it swings wide when starting off sideways</td></tr>
+<tr><td><code>reverseEnterDeg</code> / <code>reverseExitDeg</code></td><td colspan="2">Move these apart if the robot changes its mind between forward and reverse. For a path that must be driven one way, use <code>followForward</code> or <code>followReverse</code>.</td></tr>
+</tbody></table></div>
+
+<div class="doc-next">
+  <a class="btn" href="getting-started.html">Back: Getting started</a>
+  <a class="btn btn-primary" href="paths.html">Next: Paths</a>
+</div>
+
+</main>
+</div>
+
+<footer id="site-footer">
+  <div class="wrap"><p>Treadline is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/Treadline">GitHub</a></p></div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

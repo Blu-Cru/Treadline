@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API reference | Treadline</title>
+<meta name="description" content="Reference for the Treadline Java API and every follower config key.">
+<meta name="theme-color" content="#070d2a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../" data-page="api">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site-header"></header>
+<noscript>
+  <p class="wrap"><a href="../index.html">Home</a> | <a href="getting-started.html">Get started</a> | <a href="tuning.html">Tuning</a> | <a href="paths.html">Paths</a> | <a href="how-it-works.html">How it works</a> | <a href="api.html">API</a> | <a href="../../visualizer/index.html">Visualizer</a></p>
+</noscript>
+
+<div class="wrap doc">
+<nav id="doc-side" class="doc-side" aria-label="Docs"></nav>
+<main id="main" class="doc-main">
+<h1>API reference</h1>
+<p class="lede">The public Java API of the Treadline library, and every config key. Everything is in the package <code>org.blucruftc.pathing</code>. Distances are inches. Builder methods and files use degrees; <code>Pose</code> and the localizer use radians.</p>
+
+<pre data-lang="java"><code>import org.blucruftc.pathing.*;            // Follower, FollowerConfig, PathChain, PathBuilder, Point, Pose, Direction
+import org.blucruftc.pathing.hardware.*;   // TankDrive, Localizer</code></pre>
+
+<h2 id="follower">Follower</h2>
+<p>Runs a path chain on your robot. Make one and keep it for the whole OpMode.</p>
+<pre data-lang="java"><code>Follower follower = new Follower(FollowerConfig.defaults(), tankDrive, localizer);
+
+follower.follow(chain);
+while (opModeIsActive() &amp;&amp; follower.isBusy()) {
+    follower.update();
+}
+follower.stop();</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>Follower(FollowerConfig, TankDrive, Localizer)</code></td><td>Creates a follower. It keeps a reference to the config, so later changes to the config's fields take effect.</td></tr>
+<tr><td><code>void follow(PathChain chain)</code></td><td>Starts a chain. The first segment begins on the next <code>update()</code>.</td></tr>
+<tr><td><code>void update()</code></td><td>One control loop: calls <code>localizer.update()</code>, advances the chain, computes powers and calls <code>tankDrive.setPowers(left, right)</code>. Call it every loop.</td></tr>
+<tr><td><code>boolean isBusy()</code></td><td>True from <code>follow()</code> until the chain finishes or <code>stop()</code> is called.</td></tr>
+<tr><td><code>void stop()</code></td><td>Sets both sides to 0 and abandons the chain.</td></tr>
+<tr><td><code>Pose getPose()</code></td><td>The pose from the last update. Heading in radians.</td></tr>
+<tr><td><code>Follower setLogger(FollowerLogger)</code></td><td>Writes one CSV row per update while a chain runs, for <a href="#logs">log replay</a>. Pass <code>null</code> to stop.</td></tr>
+<tr><td><code>Follower setUseChainConfig(boolean)</code></td><td>Whether a path file's <code>config</code> block overrides the follower's config while that chain runs. On by default.</td></tr>
+</tbody></table></div>
+<p>For telemetry and debugging there are getters for what the controller is doing right now: <code>getVelocity()</code>, <code>getGoal()</code>, <code>getDistRemaining()</code>, <code>getLookahead()</code>, <code>getCrossTrackError()</code>, <code>isReversing()</code>, <code>getProgress()</code>, <code>getSegmentIndex()</code>, <code>getLeftPower()</code>, <code>getRightPower()</code>, <code>getLinear()</code>, <code>getRot()</code>, <code>getTurnTargetDeg()</code>, <code>getSegment()</code>, <code>getChain()</code> and <code>getConfig()</code>.</p>
+
+<h2 id="hardware">Hardware interfaces</h2>
+<p>These two interfaces are the only connection between the library and your robot. The quickstart implements them as <code>FtcTankDrive</code> and <code>PinpointLocalizer</code>.</p>
+<pre data-lang="java"><code>package org.blucruftc.pathing.hardware;
+
+public interface TankDrive {
+    void setPowers(double left, double right);   // each in [-1, 1], positive = forward
+}
+
+public interface Localizer {
+    void update();        // read the sensor; the follower calls this once per loop
+    Pose getPose();       // inches; heading in radians
+    double getVx();       // field-frame x velocity, in/s
+    double getVy();       // field-frame y velocity, in/s
+    double getOmega();    // angular velocity, rad/s, counter-clockwise positive
+    void setPose(Pose p);
+}</code></pre>
+
+<h2 id="pathbuilder">PathBuilder</h2>
+<p>Builds a <code>PathChain</code>. Every method returns the builder so calls chain. See the <a href="paths.html#builder">paths guide</a> for a full example.</p>
+<h3>Setup</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>startPose(x, y, headingDeg)</code></td><td>Where the robot starts. Used by the simulator and stored in path files.</td></tr>
+<tr><td><code>name(String)</code></td><td>A label for the chain.</td></tr>
+<tr><td><code>alliance(String)</code></td><td><code>"blue"</code> or <code>"red"</code>. Informational; flipped by <code>mirrored()</code>.</td></tr>
+</tbody></table></div>
+<h3>Segments</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>Adds</th></tr></thead>
+<tbody>
+<tr><td><code>driveTo(Point... points)</code><br><code>driveTo(double x, double y)</code></td><td>A path from where the chain currently ends (the last path's end, or the start pose) through the given points. Direction chosen automatically.</td></tr>
+<tr><td><code>driveForwardTo(...)</code>, <code>driveReverseTo(...)</code></td><td>The same, always driving forward or always in reverse.</td></tr>
+<tr><td><code>follow(Point... points)</code></td><td>A path that lists every point including its start. Direction chosen automatically. Needs at least two points.</td></tr>
+<tr><td><code>followForward(Point... points)</code></td><td>A path, always driving forward.</td></tr>
+<tr><td><code>followReverse(Point... points)</code></td><td>A path, always driving in reverse.</td></tr>
+<tr><td><code>follow(Direction direction, Point... points)</code></td><td>A path with the direction given as <code>Direction.AUTO</code>, <code>FORWARD</code> or <code>REVERSE</code>.</td></tr>
+<tr><td><code>turnTo(headingDeg)</code></td><td>A turn in place to a field heading.</td></tr>
+<tr><td><code>turnToPoint(x, y)</code></td><td>A turn in place to face a point.</td></tr>
+<tr><td><code>turnToPoint(x, y, reverse)</code></td><td>The same; with <code>reverse</code> true the back of the robot faces the point.</td></tr>
+<tr><td><code>waitMs(ms)</code></td><td>A fixed wait.</td></tr>
+<tr><td><code>waitUntil(String condition, timeoutMs)</code></td><td>A wait for a named condition. Bind it with <code>chain.when()</code>.</td></tr>
+<tr><td><code>waitUntil(BooleanSupplier condition, timeoutMs)</code></td><td>A wait for an inline condition.</td></tr>
+<tr><td><code>event(String name)</code></td><td>A named event. Bind it with <code>chain.on()</code>.</td></tr>
+<tr><td><code>run(Runnable action)</code></td><td>An inline event.</td></tr>
+</tbody></table></div>
+<h3>Modifiers</h3>
+<p>These change the segment added just before them. Using one on the wrong kind of segment throws an exception when the chain is built, not during a match.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>Applies to</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>timeout(timeoutMs)</code></td><td>path, turn, turnToPoint, waitUntil</td><td>Moves on after this long. Default 5000 ms.</td></tr>
+<tr><td><code>maxPower(power)</code></td><td>path</td><td>Scales the output, 0 to 1. Default 1.0.</td></tr>
+<tr><td><code>marker(at, String name)</code></td><td>path</td><td>Fires a named event when progress reaches <code>at</code> (0 to 1).</td></tr>
+<tr><td><code>marker(at, Runnable action)</code></td><td>path</td><td>The inline version.</td></tr>
+<tr><td><code>simMs(ms)</code></td><td>waitUntil</td><td>How long the wait lasts in the simulator.</td></tr>
+</tbody></table></div>
+<p><code>build()</code> returns the finished <code>PathChain</code>.</p>
+
+<h2 id="pathchain">PathChain</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Method</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>PathChain on(String name, Runnable action)</code></td><td>Binds what a named event or marker does.</td></tr>
+<tr><td><code>PathChain when(String name, BooleanSupplier condition)</code></td><td>Binds a named <code>waitUntil</code> condition. A condition with nothing bound never becomes true, so that wait runs until its timeout.</td></tr>
+<tr><td><code>PathChain mirrored()</code></td><td>A new chain for the other alliance: <code>(x, y, h)</code> becomes <code>(x, -y, -h)</code>. Bindings made before the call are carried over, so bind first and mirror second.</td></tr>
+<tr><td><code>static PathChain fromJson(String json)</code></td><td>Parses a <a href="paths.html#format">path file</a>.</td></tr>
+<tr><td><code>static PathChain load(java.io.File file)</code></td><td>Reads and parses a path file. Throws <code>IOException</code>.</td></tr>
+<tr><td><code>String toJson()</code>, <code>void save(File)</code></td><td>Writes the chain as a path file.</td></tr>
+<tr><td><code>getName()</code>, <code>getAlliance()</code>, <code>getStartPose()</code></td><td>The chain's metadata. <code>getStartPose()</code> is null if none was set. Pass it to <code>localizer.setPose()</code> before following.</td></tr>
+<tr><td><code>size()</code>, <code>getSegments()</code></td><td>The number of segments, and the list itself.</td></tr>
+</tbody></table></div>
+
+<h2 id="types">Point, Pose and Direction</h2>
+<pre data-lang="java"><code>Point p = new Point(-41.27, -38.87);          // inches; fields p.x, p.y
+Pose a = new Pose(0, 0, Math.PI / 2);         // heading in radians
+Pose b = Pose.ofDegrees(0, 0, 90);            // the same pose, from degrees
+double deg = b.getHeadingDegrees();
+
+Point pm = p.mirrored();                      // (x, -y)
+Pose am = a.mirrored();                       // (x, -y, -heading)
+
+Direction d = Direction.AUTO;                 // or FORWARD, REVERSE</code></pre>
+
+<h2 id="followerconfig">FollowerConfig</h2>
+<p>Holds the gains and thresholds in the table below. The fields are public and the follower reads them every loop, so you can change them while the robot runs. Setters return the config so they chain.</p>
+<pre data-lang="java"><code>FollowerConfig config = FollowerConfig.defaults()     // 6417's tuned values
+    .setLookahead(12)
+    .setKCTE(0.02);
+
+config.pLinear = 0.04;                                // or set fields directly
+
+File file = new File("/sdcard/FIRST/blucru-pathing/follower.json");
+FollowerConfig tuned = FollowerConfig.load(file);     // throws IOException
+tuned.save(file);                                     // throws IOException</code></pre>
+<p>Also: <code>copy()</code>, <code>set(FollowerConfig)</code>, <code>toJson()</code> and <code>static fromJson(String)</code>. There is one setter per key, named after it: <code>setPLinear</code>, <code>setKCTE</code>, <code>setTangentBlendWrapFix</code> and so on. In the quickstart, <code>Constants.followerConfig()</code> does the loading for you and falls back to the gains in code.</p>
+
+<h2 id="config">Config keys</h2>
+<p>The defaults are the values 6417 tuned on their DECODE robot. The same keys are used as Java fields, in <code>follower.json</code> and in a path file's <code>config</code> block.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>lookahead</code></td><td>15.0</td><td>Maximum lookahead radius (in)</td></tr>
+<tr><td><code>minLookahead</code></td><td>2.0</td><td>Minimum lookahead (in)</td></tr>
+<tr><td><code>lookaheadScale</code></td><td>0.85</td><td>Near the end, lookahead shrinks to this times the distance to the end</td></tr>
+<tr><td><code>pLinear</code></td><td>0.038</td><td>Linear P on distance remaining (power per inch)</td></tr>
+<tr><td><code>dLinear</code></td><td>0.0082</td><td>Linear D on speed (power per in/s)</td></tr>
+<tr><td><code>kSLinear</code></td><td>0.05</td><td>Linear static feedforward (power)</td></tr>
+<tr><td><code>pHeading</code></td><td>0.02</td><td>Heading P (power per degree)</td></tr>
+<tr><td><code>dHeading</code></td><td>0.1</td><td>Heading D (power per <strong>rad/s</strong>). The units are mixed on purpose: that's what 6417 tuned.</td></tr>
+<tr><td><code>kSHeading</code></td><td>0.05</td><td>Heading static feedforward (power)</td></tr>
+<tr><td><code>kCTE</code></td><td>0.015</td><td>Cross-track error gain</td></tr>
+<tr><td><code>tangentBlendDistance</code></td><td>10.0</td><td>Blend toward the final segment's direction inside this distance (in)</td></tr>
+<tr><td><code>tangentBlendWrapFix</code></td><td>true</td><td>Blend the short way round when the two angles sit either side of ±180°. Setting it to false reproduces a bug in 6417's original code (see <a href="how-it-works.html#blend">tangent blending</a>).</td></tr>
+<tr><td><code>reverseEnterDeg</code></td><td>130.0</td><td>Switch to reverse when the goal is more than this far from the front (deg)</td></tr>
+<tr><td><code>reverseExitDeg</code></td><td>80.0</td><td>Switch back to forward below this (deg)</td></tr>
+<tr><td><code>endTolerance</code></td><td>1.5</td><td>A path segment is done within this distance of its last point (in)</td></tr>
+<tr><td><code>headingTolerance</code></td><td>5.0</td><td>A turn segment is done within this (deg)</td></tr>
+<tr><td><code>stopDistance</code></td><td>0.5</td><td>Linear output is 0 inside this distance remaining (in)</td></tr>
+<tr><td><code>headingSpeedScaling</code></td><td>true</td><td>Scale linear output by |cos(heading error)|</td></tr>
+<tr><td><code>minSpeedScale</code></td><td>0.1</td><td>The floor for that scale</td></tr>
+</tbody></table></div>
+<p>Each of these is explained, with a diagram you can play with, in <a href="how-it-works.html">how it works</a>.</p>
+
+<h2 id="robot">Robot profile keys</h2>
+<p>The robot profile describes your drivetrain to the simulator. The tuner measures it and writes <code>robot.json</code>, and the visualizer imports that file. It doesn't change how the follower drives the real robot.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>trackWidth</code></td><td>15.0</td><td>Effective track width, including turning scrub (in)</td></tr>
+<tr><td><code>vMax</code></td><td>55.0</td><td>Top wheel speed at full power and nominal voltage (in/s)</td></tr>
+<tr><td><code>staticPower</code></td><td>0.05</td><td>Power below which a side doesn't move</td></tr>
+<tr><td><code>tau</code></td><td>0.15</td><td>Velocity time constant under power (s)</td></tr>
+<tr><td><code>tauCoast</code></td><td>0.6</td><td>Velocity time constant at zero power (s)</td></tr>
+<tr><td><code>voltage</code></td><td>12.0</td><td>Battery voltage; output scales by voltage / 12</td></tr>
+<tr><td><code>length</code>, <code>width</code></td><td>18.0</td><td>Robot footprint (in). Display and collision checks only.</td></tr>
+<tr><td><code>weightLb</code></td><td>45</td><td>Display only</td></tr>
+<tr><td><code>loopMs</code></td><td>20</td><td>Control loop period (ms)</td></tr>
+</tbody></table></div>
+<p>These defaults are placeholders until you measure your own robot with the tuner.</p>
+<p>In Java this is <code>RobotProfile</code>: public fields with the names above (plus <code>name</code>), and <code>defaults()</code>, <code>copy()</code>, <code>toJson()</code>, <code>static fromJson(String)</code>, <code>static load(File)</code> and <code>save(File)</code>.</p>
+
+<h2 id="tuning">Tuning classes</h2>
+<p>The automatic tuners live in <code>org.blucruftc.pathing.tuning</code>. Most teams use them through the <a href="tuning.html">Treadline Tuning OpMode</a> and never call them directly. They're written as state machines so the same code runs on the robot and in a simulator.</p>
+<pre data-lang="java"><code>public interface Tuner {
+    TunerOutput update(long timeNanos, Pose pose, Velocity velocity);   // call once per loop
+    boolean isDone();
+}
+
+// TunerOutput has public final fields: double left, double right, String status, boolean done.
+// Send left and right to your drive and show status on telemetry.</code></pre>
+<div class="table-wrap"><table>
+<thead><tr><th>Class</th><th>What it does</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>Characterizer(RobotProfile base)</code></td><td>Measures static power, top speed, time constants and track width. Set <code>distanceBudget</code> and <code>batteryVoltage</code> before the first update.</td><td><code>getProfile()</code>, <code>getLinearStaticPower()</code>, <code>getAngularStaticPower()</code>, <code>getNotes()</code></td></tr>
+<tr><td><code>AutoTuner(FollowerConfig start)</code></td><td>Tunes the PD gains, and optionally path tracking, by running trials through a real <code>Follower</code>. Options are public fields such as <code>stepDistance</code>, <code>turnStepDeg</code>, <code>tuneLinear</code>, <code>tuneHeading</code> and <code>tunePath</code>.</td><td><code>getConfig()</code>, <code>getInitialCosts()</code>, <code>getBestCosts()</code>, <code>getTrials()</code></td></tr>
+<tr><td><code>AutoTuner.modelGains(FollowerConfig base, RobotProfile profile)</code></td><td>Starting gains computed from a measured robot profile.</td><td>a <code>FollowerConfig</code></td></tr>
+</tbody></table></div>
+
+<h2 id="quickstart">Quickstart classes</h2>
+<p>These are in <code>quickstart/</code>, not the library. You copy them into <code>TeamCode</code> and own them.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Class</th><th>Useful members</th></tr></thead>
+<tbody>
+<tr><td><code>Constants</code></td><td><code>followerConfig()</code> and <code>robotProfile()</code> (the saved file if there is one, otherwise the values in code), <code>defaultFollowerConfig()</code>, <code>defaultRobotProfile()</code>, and the folders <code>DIR</code>, <code>PATHS_DIR</code>, <code>LOGS_DIR</code>, <code>FOLLOWER_FILE</code>, <code>ROBOT_FILE</code>.</td></tr>
+<tr><td><code>FtcTankDrive</code></td><td><code>new FtcTankDrive(hardwareMap)</code>, <code>setPowers(left, right)</code>, <code>arcade(forward, turn)</code>, <code>setZeroPowerBehavior(...)</code></td></tr>
+<tr><td><code>PinpointLocalizer</code></td><td><code>new PinpointLocalizer(hardwareMap)</code>, <code>resetAndCalibrate()</code>, <code>getDriver()</code>, plus the <code>Localizer</code> methods</td></tr>
+</tbody></table></div>
+
+<h2 id="files">Files on the robot</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Path</th><th>Written by</th><th>Read by</th></tr></thead>
+<tbody>
+<tr><td><code>/sdcard/FIRST/blucru-pathing/paths/*.path.json</code></td><td>The visualizer (you copy them over)</td><td><code>PathChain.load()</code></td></tr>
+<tr><td><code>/sdcard/FIRST/blucru-pathing/robot.json</code></td><td>The tuner's characterization step</td><td>The visualizer</td></tr>
+<tr><td><code>/sdcard/FIRST/blucru-pathing/follower.json</code></td><td>The auto PD tuner</td><td><code>FollowerConfig.load()</code></td></tr>
+<tr><td><code>/sdcard/FIRST/blucru-pathing/logs/</code></td><td><code>FollowerLogger</code></td><td>The visualizer's log replay</td></tr>
+</tbody></table></div>
+
+<h2 id="logs">Logging for replay</h2>
+<p>Attach a logger and the follower records every loop of a run. Load the CSV into the visualizer to see the real track against the simulated one.</p>
+<pre data-lang="java"><code>File dir = new File("/sdcard/FIRST/blucru-pathing/logs");     // Constants.LOGS_DIR in the quickstart
+FollowerLogger log = null;
+try {
+    log = FollowerLogger.toFile(FollowerLogger.timestampedFile(dir, "close_blue"), "close blue auto");
+    follower.setLogger(log);
+} catch (IOException e) {
+    telemetry.addLine("Logging is off: " + e.getMessage());
+}
+
+// ...run the autonomous...
+
+if (log != null) log.close();</code></pre>
+<p>The file is named like <code>close_blue_20260131_142501.csv</code>, and any extra strings you pass become <code>#</code> comment lines at the top. If writing fails partway through, the logger turns itself off and keeps the error in <code>getError()</code>. It never throws into your control loop. The tuning OpMode's "Follow a path file" item can log for you with no code.</p>
+<p>The file starts with optional <code>#</code> comment lines, then this header and one row per update:</p>
+<pre data-lang="csv"><code>t_ms,x,y,heading_deg,vx,vy,omega,goal_x,goal_y,segment,dist_remaining,lookahead,cte,reverse,linear,rot,left,right</code></pre>
+
+<div class="doc-next">
+  <a class="btn" href="how-it-works.html">Back: How it works</a>
+  <a class="btn" href="https://github.com/Blu-Cru/Treadline" rel="noopener">Source on GitHub</a>
+</div>
+
+</main>
+</div>
+
+<footer id="site-footer">
+  <div class="wrap"><p>Treadline is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/Treadline">GitHub</a></p></div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

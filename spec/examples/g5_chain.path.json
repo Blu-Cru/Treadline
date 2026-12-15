@@ -1,0 +1,59 @@
+{
+  "format": "blucru-path",
+  "version": 1,
+  "name": "g5_chain",
+  "startPose": {
+    "x": 0,
+    "y": 0,
+    "heading": 0
+  },
+  "segments": [
+    {
+      "type": "path",
+      "points": [
+        [0, 0],
+        [36, 0]
+      ],
+      "direction": "forward",
+      "timeoutMs": 5000,
+      "maxPower": 1,
+      "markers": []
+    },
+    {
+      "type": "turn",
+      "heading": 90,
+      "timeoutMs": 1500
+    },
+    {
+      "type": "wait",
+      "ms": 300
+    },
+    {
+      "type": "path",
+      "points": [
+        [36, 0],
+        [36, 30]
+      ],
+      "direction": "auto",
+      "timeoutMs": 5000,
+      "maxPower": 1,
+      "markers": []
+    },
+    {
+      "type": "event",
+      "name": "done"
+    },
+    {
+      "type": "path",
+      "points": [
+        [36, 30],
+        [0, 30],
+        [0, 0]
+      ],
+      "direction": "reverse",
+      "timeoutMs": 5000,
+      "maxPower": 1,
+      "markers": []
+    }
+  ]
+}

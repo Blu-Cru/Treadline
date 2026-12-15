@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treadline</title>
+<!-- Copy this file to public/treadline/index.html so that /treadline/ opens the project site.
+     It works with or without a trailing slash in the address. -->
+<script>
+  (function () {
+    var path = window.location.pathname.replace(/index\.html$/, '');
+    if (path.charAt(path.length - 1) !== '/') path += '/';
+    window.location.replace(path + 'site/index.html');
+  })();
+</script>
+</head>
+<body>
+<p><a href="site/index.html">Continue to Treadline</a></p>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070d2a">
+<meta name="description" content="Path visualizer and editor for FTC tank (differential) drives. Runs the real pure pursuit controller against a simulated robot.">
+<title>Treadline – tank drive path visualizer</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">
+    <img src="favicon.svg" width="24" height="24" alt="">
+    <h1 data-brand>Treadline</h1>
+  </div>
+  <nav id="tb-left" class="tb-group" aria-label="File and history"></nav>
+  <div class="spacer"></div>
+  <nav id="tb-right" class="tb-group" aria-label="Path tools"></nav>
+</header>
+<main id="main">
+  <aside id="left" class="panel side" aria-label="Steps"></aside>
+  <section id="stage" aria-label="Field and playback">
+    <div id="field-card" class="panel">
+      <div id="field-wrap">
+        <canvas id="field" tabindex="0" aria-label="Field: click to add waypoints, drag to move them"></canvas>
+        <div id="tools" role="toolbar" aria-label="View tools" aria-orientation="vertical"></div>
+        <div id="explain" hidden></div>
+      </div>
+      <div id="field-foot"><span id="readout" aria-live="off">x –  y –</span><span id="field-note"></span></div>
+    </div>
+    <div id="playbar" class="panel">
+      <button id="play" class="icon-btn" type="button" aria-label="Play"></button>
+      <div id="scrub-wrap">
+        <div id="strip" aria-hidden="true"></div>
+        <input id="scrub" type="range" min="0" max="1000" step="20" value="0" aria-label="Simulation time">
+      </div>
+      <div id="time-label"></div>
+      <select id="speed" aria-label="Playback speed" data-tip="Playback speed"></select>
+      <button id="charts-toggle" type="button" aria-pressed="false"></button>
+    </div>
+    <div id="charts-card" class="panel" hidden>
+      <canvas id="charts" aria-label="Charts: wheel power, speed and cross-track error over time"></canvas>
+    </div>
+  </section>
+  <div id="side-grip" role="separator" aria-orientation="vertical" aria-label="Properties panel width" tabindex="0" data-tip="Drag to resize. Double-click to reset."></div>
+  <aside id="right" class="panel side" aria-label="Properties"></aside>
+</main>
+<noscript><p style="padding:2em">This tool needs JavaScript. It runs entirely in your browser and makes no network requests unless you connect it to your robot.</p></noscript>
+<script type="module" src="js/ui/app.js"></script>
+</body>
+</html>

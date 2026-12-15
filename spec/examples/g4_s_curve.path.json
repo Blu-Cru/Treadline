@@ -1,0 +1,25 @@
+{
+  "format": "blucru-path",
+  "version": 1,
+  "name": "g4_s_curve",
+  "startPose": {
+    "x": 0,
+    "y": 0,
+    "heading": 45
+  },
+  "segments": [
+    {
+      "type": "path",
+      "points": [
+        [0, 0],
+        [15, 15],
+        [0, 30],
+        [-15, 45]
+      ],
+      "direction": "auto",
+      "timeoutMs": 5000,
+      "maxPower": 1,
+      "markers": []
+    }
+  ]
+}

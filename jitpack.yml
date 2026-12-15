@@ -1,0 +1,6 @@
+# JitPack build for the library in library/. Depend on it with
+#   implementation 'com.github.Blu-Cru:Treadline:<tag>'
+jdk:
+  - openjdk17
+install:
+  - cd library && chmod +x gradlew && ./gradlew clean publishToMavenLocal -x test

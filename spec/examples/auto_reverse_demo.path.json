@@ -1,0 +1,67 @@
+{
+  "format": "blucru-path",
+  "version": 1,
+  "name": "auto_reverse_demo",
+  "alliance": "blue",
+  "startPose": { "x": -36, "y": 0, "heading": 0 },
+  "segments": [
+    {
+      "type": "path",
+      "points": [[-36, 0], [12, 0]],
+      "direction": "auto",
+      "timeoutMs": 3000,
+      "maxPower": 1,
+      "markers": []
+    },
+    { "type": "wait", "ms": 300 },
+    {
+      "type": "path",
+      "points": [[12, 0], [-36, 0]],
+      "direction": "auto",
+      "timeoutMs": 3000,
+      "maxPower": 1,
+      "markers": []
+    },
+    { "type": "wait", "ms": 300 },
+    {
+      "type": "path",
+      "points": [
+        [-36, 0],
+        [-14.929, 21.071],
+        [-13.414, 22.315],
+        [-11.685, 23.239],
+        [-9.809, 23.808],
+        [-7.858, 24],
+        [24, 24]
+      ],
+      "direction": "auto",
+      "timeoutMs": 4000,
+      "maxPower": 1,
+      "markers": []
+    }
+  ],
+  "config": {},
+  "robot": {},
+  "editor": {
+    "tool": "visualizer",
+    "segments": [
+      {
+        "start": null,
+        "waypoints": [[12, 0]],
+        "smooth": { "mode": "none", "radius": 6 }
+      },
+      null,
+      {
+        "start": null,
+        "waypoints": [[-36, 0]],
+        "smooth": { "mode": "none", "radius": 6 }
+      },
+      null,
+      {
+        "start": null,
+        "waypoints": [[-12, 24], [24, 24]],
+        "smooth": { "mode": "fillet", "radius": 10 }
+      }
+    ]
+  }
+}

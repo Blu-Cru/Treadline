@@ -1,0 +1,82 @@
+{
+  "format": "blucru-path",
+  "version": 1,
+  "name": "close_blue_middle_spike",
+  "alliance": "blue",
+  "startPose": { "x": -53.66, "y": -51.5, "heading": 49.8 },
+  "segments": [
+    {
+      "type": "path",
+      "points": [[-53.66, -51.5], [-41.27, -38.87]],
+      "direction": "auto",
+      "timeoutMs": 1000,
+      "maxPower": 1,
+      "markers": []
+    },
+    { "type": "event", "name": "shoot" },
+    { "type": "waitUntil", "condition": "hasShot3", "timeoutMs": 200, "simMs": 200 },
+    {
+      "type": "path",
+      "points": [[-41.27, -38.87], [-28.59, -33.25], [-15.95, -28.63], [2.35, -19.18], [9.19, -24.39]],
+      "direction": "auto",
+      "timeoutMs": 2000,
+      "maxPower": 1,
+      "markers": []
+    },
+    {
+      "type": "path",
+      "points": [[9.19, -24.39], [10.95, -32.45], [10.55, -45.45], [9, -56.29]],
+      "direction": "auto",
+      "timeoutMs": 2000,
+      "maxPower": 1,
+      "markers": [
+        { "at": 0.1, "name": "intakeOn" }
+      ]
+    },
+    { "type": "event", "name": "spinUpAndLockOn" },
+    {
+      "type": "path",
+      "points": [[10.28, -54.44], [13.37, -51.53], [11.04, -29.45], [-4, -12]],
+      "direction": "reverse",
+      "timeoutMs": 1500,
+      "maxPower": 1,
+      "markers": []
+    },
+    { "type": "wait", "ms": 500 },
+    { "type": "event", "name": "shoot" },
+    { "type": "wait", "ms": 300 }
+  ],
+  "config": {},
+  "robot": {},
+  "editor": {
+    "tool": "visualizer",
+    "segments": [
+      {
+        "start": null,
+        "waypoints": [[-41.27, -38.87]],
+        "smooth": { "mode": "none", "radius": 6 }
+      },
+      null,
+      null,
+      {
+        "start": null,
+        "waypoints": [[-28.59, -33.25], [-15.95, -28.63], [2.35, -19.18], [9.19, -24.39]],
+        "smooth": { "mode": "none", "radius": 6 }
+      },
+      {
+        "start": null,
+        "waypoints": [[10.95, -32.45], [10.55, -45.45], [9, -56.29]],
+        "smooth": { "mode": "none", "radius": 6 }
+      },
+      null,
+      {
+        "start": [10.28, -54.44],
+        "waypoints": [[13.37, -51.53], [11.04, -29.45], [-4, -12]],
+        "smooth": { "mode": "none", "radius": 6 }
+      },
+      null,
+      null,
+      null
+    ]
+  }
+}

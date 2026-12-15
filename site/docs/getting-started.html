@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started | Treadline</title>
+<meta name="description" content="Install Treadline in an FTC project, copy the quickstart files and run a first tank drive autonomous.">
+<meta name="theme-color" content="#070d2a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../" data-page="getting-started">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site-header"></header>
+<noscript>
+  <p class="wrap"><a href="../index.html">Home</a> | <a href="getting-started.html">Get started</a> | <a href="tuning.html">Tuning</a> | <a href="paths.html">Paths</a> | <a href="how-it-works.html">How it works</a> | <a href="api.html">API</a> | <a href="../../visualizer/index.html">Visualizer</a></p>
+</noscript>
+
+<div class="wrap doc">
+<nav id="doc-side" class="doc-side" aria-label="Docs"></nav>
+<main id="main" class="doc-main">
+<h1>Getting started</h1>
+<p class="lede">This page takes you from an empty FTC project to a robot that follows its first path. Plan on an afternoon, most of it spent on tuning.</p>
+
+<div class="note">
+  <p><b>What you need.</b></p>
+  <ul>
+    <li>A tank, six-wheel or west coast drive with 2 or 3 motors per side.</li>
+    <li>A goBILDA Pinpoint with two odometry pods. That's what the quickstart supports out of the box. For any other localizer you write one small class (see <a href="#adapters">below</a>).</li>
+    <li>FTC SDK 10.2 or newer, which includes the Pinpoint driver.</li>
+  </ul>
+</div>
+
+<h2 id="parts">What's in the repository</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Folder</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>library/</code></td><td>The path follower. Plain Java 8 with no dependencies, so it doesn't care which motors or sensors you use.</td></tr>
+<tr><td><code>quickstart/</code></td><td>Five FTC files you copy into <code>TeamCode</code>: constants, a tank drive, a Pinpoint localizer, the tuning OpMode and an example autonomous.</td></tr>
+<tr><td><code>visualizer/</code></td><td>The browser app for drawing and simulating paths.</td></tr>
+<tr><td><code>SPEC.md</code></td><td>The algorithm and file formats, written out in full.</td></tr>
+</tbody></table></div>
+
+<h2 id="install">Step 1: install the library</h2>
+<p>Pick one of these. Both end up with the same code on your robot.</p>
+
+<h3>Option A: JitPack (recommended)</h3>
+<p>Open <code>build.dependencies.gradle</code> at the root of your FTC project and add the JitPack repository and the library:</p>
+<pre data-lang="gradle" data-title="build.dependencies.gradle"><code>repositories {
+    maven { url = 'https://jitpack.io' }
+}
+
+dependencies {
+    implementation 'com.github.Blu-Cru:Treadline:&lt;tag&gt;'
+}</code></pre>
+<p>Replace <code>&lt;tag&gt;</code> with a release tag from the <a href="https://github.com/Blu-Cru/Treadline" rel="noopener">GitHub repository</a>. Keep the lines that are already in the file. Then press <strong>Sync Now</strong> in Android Studio.</p>
+
+<h3>Option B: copy the source</h3>
+<p>If you'd rather read and change the code, or your build has no internet, copy the folder <code>library/src/main/java/org</code> into <code>TeamCode/src/main/java/</code>, so the files land in:</p>
+<pre data-lang="text"><code>TeamCode/src/main/java/org/blucruftc/pathing/</code></pre>
+<p>There is nothing else to set up, because the library depends on nothing.</p>
+
+<h2 id="quickstart">Step 2: copy the quickstart files</h2>
+<p>Copy the five <code>.java</code> files from <code>quickstart/</code> into</p>
+<pre data-lang="text"><code>TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pathing/</code></pre>
+<p>If you put them in a different package, change the <code>package</code> line at the top of each file.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>File</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>Constants.java</code></td><td>Motor names and directions, Pinpoint offsets, follower gains and the robot profile. Edit this first.</td></tr>
+<tr><td><code>FtcTankDrive.java</code></td><td>The left and right motor groups. Runs them open loop and floats at zero power.</td></tr>
+<tr><td><code>PinpointLocalizer.java</code></td><td>Reads the goBILDA Pinpoint through the FTC SDK driver, in inches and radians.</td></tr>
+<tr><td><code>Tuning.java</code></td><td>The <strong>Treadline Tuning</strong> OpMode: one gamepad menu for every test and automatic tuner.</td></tr>
+<tr><td><code>ExampleAuto.java</code></td><td>The <strong>Treadline Example Auto</strong> OpMode: builds a path in code or loads one from a file, with events and red/blue mirroring.</td></tr>
+</tbody></table></div>
+
+<h3>Edit Constants.java</h3>
+<ul>
+  <li><code>LEFT_MOTORS</code> and <code>RIGHT_MOTORS</code>: the motor names in your robot configuration.</li>
+  <li><code>LEFT_DIRECTION</code> and <code>RIGHT_DIRECTION</code>: set these so positive power drives each side forward. You'll check them in the tuning OpMode.</li>
+  <li><code>PINPOINT_NAME</code>, the pod offsets (<code>PINPOINT_X_OFFSET_MM</code>, <code>PINPOINT_Y_OFFSET_MM</code>), the pod type (<code>PINPOINT_PODS</code>) and the encoder directions.</li>
+  <li><code>defaultRobotProfile()</code>: your robot's name, footprint and weight.</li>
+</ul>
+<p>Leave the gains alone for now. They are the values 6417 tuned on a tank drive that weighed over 45 lb, and they're a reasonable start for a heavy robot.</p>
+
+<h3>Wiring</h3>
+<ul>
+  <li>Left and right motors go on any motor ports. The follower runs them open loop, so the drive motors don't need encoder cables.</li>
+  <li>The Pinpoint goes on an I2C port, configured as "goBILDA Pinpoint Odometry Computer".</li>
+  <li>The forward pod plugs into the Pinpoint's X port and the strafe pod into its Y port. Offsets are in millimetres, as in goBILDA's Pinpoint guide.</li>
+</ul>
+
+<h3 id="adapters">Using different hardware</h3>
+<p>The library talks to your robot through two small interfaces. <code>FtcTankDrive</code> and <code>PinpointLocalizer</code> implement them. If your hardware is different, write your own:</p>
+<pre data-lang="java"><code>package org.blucruftc.pathing.hardware;
+
+public interface TankDrive {
+    void setPowers(double left, double right);   // each from -1 to 1, positive = forward
+}
+
+public interface Localizer {
+    void update();          // read the sensor; the follower calls this once per loop
+    Pose getPose();         // inches, heading in radians
+    double getVx();         // field-frame velocity, in/s
+    double getVy();
+    double getOmega();      // turn rate, rad/s, counter-clockwise positive
+    void setPose(Pose p);
+}</code></pre>
+
+<div class="note warn">
+  <p><b>Coordinates.</b> Treadline uses the standard FTC field frame: inches, origin at the center of the field, x and y from -72 to 72. Heading 0 faces +x and counter-clockwise is positive. A localizer has to report in that frame.</p>
+</div>
+
+<h2 id="tune">Step 3: tune</h2>
+<p>On the Driver Station, run the TeleOp OpMode <strong>Treadline Tuning</strong> (in the group "Treadline") and follow the <a href="tuning.html">tuning guide</a>. Do the first two menu items, Motor directions and Localizer, even if you're in a hurry. A reversed motor or a flipped odometry pod looks exactly like a badly tuned controller, and no gain will fix it.</p>
+
+<h2 id="first-auto">Step 4: your first autonomous</h2>
+<p>Put the robot in the middle of some open floor. This OpMode drives 48 inches forward, backs up to where it started, then turns to face left.</p>
+<pre data-lang="java" data-title="FirstPath.java"><code>package org.firstinspires.ftc.teamcode.pathing;
+
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+
+import org.blucruftc.pathing.Follower;
+import org.blucruftc.pathing.PathBuilder;
+import org.blucruftc.pathing.PathChain;
+import org.blucruftc.pathing.Point;
+
+@Autonomous(name = "First Path", group = "Treadline")
+public class FirstPath extends LinearOpMode {
+    @Override
+    public void runOpMode() {
+        FtcTankDrive drive = new FtcTankDrive(hardwareMap);
+        PinpointLocalizer localizer = new PinpointLocalizer(hardwareMap);
+        localizer.resetAndCalibrate();          // keep the robot still while this runs
+
+        Follower follower = new Follower(Constants.followerConfig(), drive, localizer);
+
+        PathChain chain = new PathBuilder()
+                .startPose(0, 0, 0)                                   // x, y, heading in degrees
+                .driveTo(48, 0)                                       // drive 48 in along +x
+                    .timeout(4000)
+                .waitMs(300)
+                .driveTo(0, 0)                                        // the path is behind it, so it backs up
+                    .timeout(4000)
+                .turnTo(90)                                           // face +y
+                    .timeout(1500)
+                .build();
+
+        waitForStart();
+
+        localizer.setPose(chain.getStartPose());
+        follower.follow(chain);
+        while (opModeIsActive() &amp;&amp; follower.isBusy()) {
+            follower.update();      // reads the localizer, advances the chain, writes motor powers
+        }
+        follower.stop();
+    }
+}</code></pre>
+<p>Things to notice:</p>
+<ul>
+  <li><code>follower.update()</code> has to run every loop. It does all the work.</li>
+  <li><code>Constants.followerConfig()</code> returns the tuned gains from <code>follower.json</code> if the tuner has saved them, and the gains in <code>Constants.java</code> if not. Your autonomous picks up new tuning with no code change.</li>
+  <li><code>driveTo()</code> starts from wherever the chain currently ends, so each spot is written once, and it chooses forward or reverse on its own. On the way back the path is directly behind the robot, so it reverses instead of turning around. Use <code>followForward()</code> or <code>followReverse()</code> when you want to choose.</li>
+  <li>Every segment has a <strong>timeout</strong>. If the robot gets stuck against something, the chain moves on when the timeout runs out. The default is 5000 ms.</li>
+  <li><code>timeout()</code> and the other modifiers apply to the segment right before them.</li>
+  <li>A path ends when the robot is within 1.5 in of its last point. The follower doesn't hold position afterwards: the motors float and the robot coasts.</li>
+</ul>
+<p>For a fuller pattern, read <code>ExampleAuto.java</code>. It picks the alliance during init, binds named events to mechanisms and mirrors the path for red.</p>
+
+<h3>If it goes wrong</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>What you see</th><th>Likely cause</th></tr></thead>
+<tbody>
+<tr><td>Spins in place forever</td><td>Left and right are swapped, or the heading sign is flipped. Redo the Motor directions and Localizer checks.</td></tr>
+<tr><td>Drives away from the path</td><td>One side's direction is reversed, or a pod's encoder direction is wrong.</td></tr>
+<tr><td>Follows the path but wobbles</td><td>Gains too high for your robot, or lookahead too small. See <a href="tuning.html#manual">manual tuning</a>.</td></tr>
+<tr><td>Stops short and waits for the timeout</td><td>Static feedforward (<code>kSLinear</code>) too low for your drivetrain's friction. Run the automatic tuning.</td></tr>
+</tbody></table></div>
+
+<h2 id="next">Step 5: draw real paths</h2>
+<p>Once a straight line works, open the <a href="../../visualizer/index.html">visualizer</a>, draw your autonomous on the field and either export Java or save a path file that the robot loads at runtime. The <a href="paths.html">paths guide</a> covers both.</p>
+
+<div class="doc-next">
+  <a class="btn" href="../index.html">Back: Home</a>
+  <a class="btn btn-primary" href="tuning.html">Next: Tuning</a>
+</div>
+
+</main>
+</div>
+
+<footer id="site-footer">
+  <div class="wrap"><p>Treadline is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/Treadline">GitHub</a></p></div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

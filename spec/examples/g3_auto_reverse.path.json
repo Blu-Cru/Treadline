@@ -1,0 +1,23 @@
+{
+  "format": "blucru-path",
+  "version": 1,
+  "name": "g3_auto_reverse",
+  "startPose": {
+    "x": 0,
+    "y": 0,
+    "heading": 180
+  },
+  "segments": [
+    {
+      "type": "path",
+      "points": [
+        [0, 0],
+        [40, 0]
+      ],
+      "direction": "auto",
+      "timeoutMs": 5000,
+      "maxPower": 1,
+      "markers": []
+    }
+  ]
+}

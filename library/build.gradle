@@ -1,0 +1,81 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+// JitPack sets GROUP, ARTIFACT and VERSION from the repo and tag it builds.
+group = System.getenv('GROUP') ?: 'com.github.Blu-Cru'
+version = System.getenv('VERSION') ?: '0.1.0'
+
+java {
+    withSourcesJar()
+}
+
+// Java 8 bytecode and API surface so the jar runs on a REV Control Hub (Android 7.1, API 25).
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xlint:-options'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Zero runtime dependencies. JUnit is for tests only.
+    testImplementation 'junit:junit:4.13.2'
+}
+
+test {
+    useJUnit()
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
+    }
+}
+
+// Regenerates spec/golden/*.csv (and the matching example path files) from the Java simulator.
+tasks.register('generateGolden', JavaExec) {
+    group = 'verification'
+    description = 'Writes the golden simulation trajectories to ../spec/golden'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.blucruftc.pathing.sim.GoldenScenarios'
+    args rootProject.file('../spec/golden').absolutePath, rootProject.file('../spec/examples').absolutePath
+}
+
+// A desktop fake robot for testing the browser connection with no hardware (SPEC.md section 8.1):
+// the robot's JSON API and the visualizer on http://127.0.0.1:8080/treadline/, driven by the simulator.
+//   ./gradlew devRobot                  real time, port 8080
+//   ./gradlew devRobot -Pport=8090      another port
+//   ./gradlew devRobot -Pspeed=10       simulated time runs 10x faster
+// It lives in the test sources, so it is not part of the published jar.
+tasks.register('devRobot', JavaExec) {
+    group = 'application'
+    description = 'Runs a simulated robot with the browser connection on http://127.0.0.1:8080/treadline/'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'org.blucruftc.pathing.devrobot.DevRobot'
+    args((findProperty('port') ?: '8080').toString(),
+            (findProperty('speed') ?: '1').toString(),
+            layout.buildDirectory.dir('dev-robot').get().asFile.absolutePath,
+            rootProject.file('../visualizer').absolutePath)
+}
+
+publishing {
+    publications {
+        maven(MavenPublication) {
+            artifactId = System.getenv('ARTIFACT') ?: 'Treadline'
+            from components.java
+            pom {
+                name = 'Treadline pathing'
+                description = 'Pure pursuit path follower for FTC tank / differential drives'
+                licenses {
+                    license {
+                        name = 'MIT License'
+                        url = 'https://opensource.org/licenses/MIT'
+                    }
+                }
+            }
+        }
+    }
+}

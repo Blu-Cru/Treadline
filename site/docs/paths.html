@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paths | Treadline</title>
+<meta name="description" content="Drawing paths in the Treadline visualizer, the path file format, the PathBuilder API, events, markers and alliance mirroring.">
+<meta name="theme-color" content="#070d2a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../" data-page="paths">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site-header"></header>
+<noscript>
+  <p class="wrap"><a href="../index.html">Home</a> | <a href="getting-started.html">Get started</a> | <a href="tuning.html">Tuning</a> | <a href="paths.html">Paths</a> | <a href="how-it-works.html">How it works</a> | <a href="api.html">API</a> | <a href="../../visualizer/index.html">Visualizer</a></p>
+</noscript>
+
+<div class="wrap doc">
+<nav id="doc-side" class="doc-side" aria-label="Docs"></nav>
+<main id="main" class="doc-main">
+<h1>Paths</h1>
+<p class="lede">A Treadline autonomous is a <strong>path chain</strong>: a list of segments the robot runs in order. You can draw one in the visualizer or write it in Java, and the two are interchangeable.</p>
+
+<h2 id="workflow">The visualizer workflow</h2>
+<p>The <a href="../../visualizer/index.html">visualizer</a> draws paths on the field and runs them through the same controller the robot uses, against a model of your robot. It runs entirely in your browser and makes no network requests, unless you press Connect to talk to your own robot.</p>
+<div class="note">
+  <p><b>Running it on your own computer.</b> The visualizer is built from JavaScript modules, and browsers won't load those from a <code>file://</code> address. So it has to be served over http, even locally. From the root of the repository run</p>
+<pre data-lang="sh"><code>python3 -m http.server</code></pre>
+  <p>and open <code>http://localhost:8000/visualizer/index.html</code>. This works with no internet, so it's fine for the pits.</p>
+</div>
+<p>The visualizer is for drawing paths quickly. It opens on three plain paths, and there are three panels. <strong>Steps</strong> on the left holds the start pose and your paths, in the order the simulation drives them. The <strong>field</strong> is in the middle, with the playback bar under it. <strong>Properties</strong> on the right shows the path you picked, or a summary when nothing is picked. Everything else opens from the top bar: File, Share, Export, Robot, Settings and Help.</p>
+<p>What happens between the paths (shooting, intaking, waiting) is up to your own code. If you would rather plan that in the visualizer too, see <a href="#sequencing">sequencing steps</a>.</p>
+
+<h3>1. Load your robot</h3>
+<p>Choose <strong>File</strong>, then <strong>Open</strong> (or drop the file on the page) and pick the <code>robot.json</code> that the tuning OpMode saved. The simulated robot now has your measured top speed, track width and response times. Do the same with <code>follower.json</code> to bring in your tuned gains. With the laptop on the robot's Wi-Fi, the <a href="#send">Robot panel</a> fetches both for you. They live in <strong>Settings</strong> under Robot profile and Follower gains, where you can edit any value and watch the simulation re-run. Values you change are saved in the path file as overrides.</p>
+
+<h3>2. Draw</h3>
+<ul>
+  <li><strong>Click the field</strong> to add a waypoint to the selected path, or to start the first one.</li>
+  <li><strong>Shift + click</strong> starts a new path.</li>
+  <li><strong>Drag</strong> a waypoint, the start pose or the point a turn faces to move it. Drag the knob on the robot to set the start heading (hold Shift for 15° steps).</li>
+  <li><strong>Double-click</strong> a path to insert a waypoint there. <strong>Right-click</strong> a waypoint, or press Delete, to remove it.</li>
+  <li>Drag empty field to pan, and use the wheel to zoom. The small buttons on the field set the snap grid, rotate the view and fit the field.</li>
+</ul>
+<p>Every path has a <strong>name</strong>, <code>path1</code>, <code>path2</code> and so on until you change it. The name is the step's title in the list, it is written on the field at the path's end point, and it is what the path and that end point are called in the exported Java. Whatever you type is turned into a valid Java name.</p>
+<p>Pick a path to set its Name, Direction and Corners and to edit its waypoints as numbers. Timeout and Max power are under <strong>More</strong>. <strong>Add step</strong>, under the list, adds a Path or a Turn; a turn goes to a heading or faces a point, whichever you choose in its properties. The ⋯ button next to a step's delete button moves or duplicates it.</p>
+
+<h3>3. Smooth the corners</h3>
+<p>A tank drive can't strafe around a sharp corner. Each path has a <strong>Corners</strong> setting:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Sharp</td><td>The robot follows your waypoints exactly as drawn.</td></tr>
+<tr><td>Rounded</td><td>Rounds each corner with an arc (a fillet) of the radius you choose.</td></tr>
+<tr><td>Spline</td><td>Passes a smooth curve through every waypoint.</td></tr>
+</tbody></table></div>
+<p>The exported path contains the smoothed points, so the robot follows exactly what you see.</p>
+
+<h3>4. Simulate and read the warnings</h3>
+<p>The simulation re-runs on every change. Press <strong>Space</strong> or the play button, or drag the scrubber. The gold line is the path you drew, dashed where a path is set to reverse. The thin white trail is what the simulated robot actually drives, and it is dashed while the robot is backing up. The dashed white circle is the lookahead and the gold diamond is the goal point. <strong>Charts</strong>, on the playback bar, opens wheel power, speed and cross-track error over time.</p>
+<p>When the simulated run finds a problem, a <strong>warnings indicator</strong> appears in the top bar with the count. Click it for the list, and click a warning to jump to it. It reports things like:</p>
+<ul>
+  <li>the robot's footprint going through the field wall or hitting a field obstacle,</li>
+  <li>a path or turn that timed out, and how far short it was,</li>
+  <li>a corner of 70° or more that forces a near pivot,</li>
+  <li>a chain that runs longer than the 30 second autonomous period.</li>
+</ul>
+<p>Turn on <strong>Explain</strong> (under the ⋯ button on the field, or key E) to have the visualizer label what the controller is doing at each moment: the lookahead circle, the goal point, cross-track correction, tangent blend, and why it's driving forward or in reverse. It's the live version of <a href="how-it-works.html">how it works</a>.</p>
+
+<h3>5. Mirror</h3>
+<p><strong>Mirror</strong> (key M, or the button in the summary on the right) flips every path to the other alliance. <strong>Ghost</strong> (key G) previews the mirrored paths without changing anything, which is handy for checking that both sides fit. Both are also under the ⋯ button on the field.</p>
+
+<h3>6. Export</h3>
+<p><strong>Export</strong> opens on <strong>Points and paths</strong>: a <code>CommonPoints</code> class that holds every spot once, then one named path per line. Each path is its own <code>PathChain</code>, so your code can run them in any order with its own actions in between.</p>
+<pre data-lang="java"><code>public class CommonPoints {
+    public static Point start = new Point(-53.66, -51.5);
+    public static double startHeadingDeg = 49.8;
+    public static Point preload = new Point(-41.27, -38.87);
+    public static Point toSpikeVia1 = new Point(-15.95, -28.63);
+    public static Point toSpike = new Point(9.19, -24.39);
+}
+
+PathChain preload = new PathBuilder().follow(CommonPoints.start, CommonPoints.preload).build();
+PathChain toSpike = new PathBuilder().follow(CommonPoints.preload, CommonPoints.toSpikeVia1, CommonPoints.toSpike).build();</code></pre>
+<ul>
+  <li>A path's end point is named after the path, and the waypoints on the way are <code>&lt;name&gt;Via1</code>, <code>&lt;name&gt;Via2</code>. A path that starts where the last one ended uses that point's name, and so does any point at the same coordinates as an earlier one. Move a spot in <code>CommonPoints</code> and every path through it follows.</li>
+  <li>A forced direction becomes <code>followForward</code> or <code>followReverse</code>. A timeout or max power you changed is added as <code>.timeout(...)</code> or <code>.maxPower(...)</code>.</li>
+  <li>A path with Rounded or Spline corners is a curve of many points that are not spots you chose, so it is written as one array between its two named ends, with a comment saying so.</li>
+  <li>Turns are comments in the right place (<code>// then turn to 90 deg</code>), since your code decides how to do them.</li>
+  <li>"Written for" switches the same export to 6417's <code>SixWheelPIDPathBuilder</code>: <code>Point2d[] preload = { CommonPoints.start, CommonPoints.preload };</code> with the <code>.addPurePursuitPath(preload, 5000)</code> call in a comment.</li>
+</ul>
+<p>The other tabs are for running everything as one chain, and <strong>File</strong>, <strong>Save path file</strong> downloads the <code>.path.json</code>:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Tab</th><th>What you get</th></tr></thead>
+<tbody>
+<tr><td>Whole chain: Treadline</td><td>One <code>PathBuilder</code> chain with every step, ready to paste into an OpMode.</td></tr>
+<tr><td>Whole chain: 6417 builder</td><td>The same for 6417's existing Decode robot code. Markers and maxPower have no equivalent there and become comments. A "Mapped mode" checkbox writes the path for blue and lets that code mirror it.</td></tr>
+<tr><td>Path file (.path.json)</td><td>The path file, which belongs in <code>/sdcard/FIRST/blucru-pathing/paths/</code> on the robot.</td></tr>
+</tbody></table></div>
+<p><strong>Share</strong> copies a link with the whole path inside it, so a teammate can open exactly what you drew.</p>
+
+<h3 id="send">7. Send it to the robot</h3>
+<p>You don't have to copy the file by hand. Join the laptop to the robot's Wi-Fi, open <strong>Robot</strong> in the top bar and press <strong>Connect</strong>. The address is <code>http://192.168.43.1:8080</code> for a Control Hub. <strong>Send this path to the robot</strong> saves the path as <code>paths/&lt;name&gt;.path.json</code>, ready for "Follow a path file" in the tuning OpMode or for <code>PathChain.load</code>.</p>
+<p>The same panel lists the paths and logs already on the robot, fetches <code>robot.json</code> and <code>follower.json</code>, draws the real robot on the field in green while an OpMode is running, and runs the <a href="tuning.html#browser">tuning menu</a>. The dot next to Robot shows the connection: blue when connected, green when an OpMode is live.</p>
+<div class="note">
+  <p><b>Use an http copy of the visualizer for this.</b> Browsers don't let a page loaded over https talk to the robot, which only speaks http. Run the visualizer from your own computer as above, or open the copy the robot serves at <code>http://192.168.43.1:8080/treadline/</code>.</p>
+</div>
+
+<h3>8. Bring existing work in</h3>
+<ul>
+  <li><strong>File</strong>, <strong>Import Java</strong> reads pasted Java (or a <code>.java</code> file) written for either builder, <code>PathBuilder</code> or 6417's <code>SixWheelPIDPathBuilder</code>, and turns it back into editable paths. It reads the "Points and paths" export too, and follows names like <code>CommonPoints.preload</code>. Paths take their names from the code where it has them: the point array, or the variable or method that holds the chain. It can replace the current paths or append to them.</li>
+  <li><strong>File</strong>, <strong>Open</strong>, or dropping a file on the page, accepts a <code>.path.json</code>, <code>robot.json</code>, <code>follower.json</code>, a follower log <code>.csv</code> or a <code>.java</code> file.</li>
+  <li><strong>File</strong>, <strong>Examples</strong> loads sample paths, including full DECODE autos and demos of smoothing and auto-reverse.</li>
+</ul>
+
+<h3 id="sequencing">Sequencing steps</h3>
+<p>Waits, wait-untils, events and path markers are left out of the visualizer until you ask for them. <strong>Settings</strong>, <strong>Sequencing steps (waits, events, markers)</strong> adds Wait, Wait until and Event to Add step and a Markers section to each path, for planning a whole autonomous as one chain. The path file and the library support them either way. A file or pasted Java that already has such steps loads with all of them, and a note under the list says where the switch is.</p>
+
+<h3>9. Replay a real run</h3>
+<p>After running a path on the robot with logging on, open <strong>Robot</strong> and press <strong>Replay</strong> next to the log. Without a connection, copy the CSV from <code>/sdcard/FIRST/blucru-pathing/logs/</code> and load it under <strong>Settings</strong>, <strong>Log replay</strong>. The real run is laid over the simulation in orange (dashed in the charts). Scrub the timeline to compare the two, and use "Time offset" to line them up. It reads the library's follower log and 6417's older <code>PurePursuitLogger</code> CSV.</p>
+<p>Settings also has:</p>
+<ul>
+  <li><strong>Auto-tune in sim.</strong> "Run auto-tune" searches for gains that drive the current path well on the simulated robot, then lets you "Apply gains" or "Discard". It's a way to explore, and the on-robot tuner has the final say.</li>
+  <li><strong>Field background.</strong> Upload a field image to draw on.</li>
+</ul>
+
+<h3>Keyboard shortcuts</h3>
+<p>Press <strong>?</strong> in the visualizer for the full list. The ones you'll use most:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Key</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td>Space</td><td>Play / pause</td></tr>
+<tr><td><code>,</code> and <code>.</code></td><td>Step one control loop back / forward</td></tr>
+<tr><td>Home / End</td><td>Jump to the start / end of the run</td></tr>
+<tr><td>Arrow keys</td><td>Nudge the selected waypoint. With none selected, left and right step the timeline.</td></tr>
+<tr><td>Ctrl/Cmd + Z, Ctrl/Cmd + Shift + Z</td><td>Undo, redo</td></tr>
+<tr><td>Ctrl/Cmd + S, Ctrl/Cmd + O</td><td>Save the .path.json, open a file</td></tr>
+<tr><td>N</td><td>New path after the selected step</td></tr>
+<tr><td><code>[</code> and <code>]</code></td><td>Select the previous / next step</td></tr>
+<tr><td>M, G, E</td><td>Mirror, Ghost, Explain mode</td></tr>
+<tr><td>S</td><td>Cycle snap (off / 0.5 / 1 / 3 / 6 in)</td></tr>
+<tr><td>R, F</td><td>Rotate the view 90°, fit the field</td></tr>
+<tr><td>Esc</td><td>Close a dialog or panel, then deselect</td></tr>
+</tbody></table></div>
+
+<div class="note">
+  <p><b>The simulation is a model, not a promise.</b> It knows about motor response and static friction. It doesn't know about wheel slip, a dying battery or the other alliance's robot. Use it to catch mistakes early, then test on the field.</p>
+</div>
+
+<h2 id="java-or-json">Java export or path file?</h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Java export</th><th>Path file</th></tr></thead>
+<tbody>
+<tr><td>Where the path lives</td><td>In your OpMode source</td><td>In a JSON file on the Control Hub</td></tr>
+<tr><td>Changing a path</td><td>Edit, rebuild, redeploy</td><td>Copy a new file over. No rebuild.</td></tr>
+<tr><td>Good for</td><td>Version control, code review</td><td>Fast changes at a competition</td></tr>
+</tbody></table></div>
+
+<h3>Loading a path file at runtime</h3>
+<p>Path files go in <code>/sdcard/FIRST/blucru-pathing/paths/</code> on the robot. Copy one there with Android Studio's Device Explorer, or with adb:</p>
+<pre data-lang="sh"><code>adb push close_blue_preload.path.json /sdcard/FIRST/blucru-pathing/paths/</code></pre>
+<p>Then load it in your OpMode and attach your mechanism code by name. <code>Constants.PATHS_DIR</code> is that folder (it comes with the quickstart), and you need <code>java.io.File</code> and <code>java.io.IOException</code> imported.</p>
+<pre data-lang="java"><code>PathChain chain;
+try {
+    chain = PathChain.load(new File(Constants.PATHS_DIR, "close_blue_preload.path.json"));
+} catch (IOException e) {
+    throw new RuntimeException("Could not read the path file", e);
+}
+
+chain.on("intakeOn", () -&gt; intake.setPower(1));          // an event or marker in the file
+chain.on("shoot", () -&gt; shooter.fire());
+chain.when("shooterReady", () -&gt; shooter.atSpeed());     // a waitUntil condition in the file
+
+follower.follow(chain);</code></pre>
+<p>To try a file before writing any code, use "Follow a path file" in the <a href="tuning.html#follow-file">Treadline Tuning OpMode</a>.</p>
+<p>The file only stores <em>names</em> for events and conditions. Your code decides what they do. That's what lets you move a path around without touching the robot code.</p>
+
+<h2 id="segments">Segment types</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>What the robot does</th><th>Finished when</th></tr></thead>
+<tbody>
+<tr><td><code>path</code></td><td>Follows a polyline with pure pursuit. Direction is auto, forward or reverse.</td><td>Within <code>endTolerance</code> (1.5 in) of the last point, or the timeout</td></tr>
+<tr><td><code>turn</code></td><td>Turns in place to a field heading.</td><td>Within <code>headingTolerance</code> (5°), or the timeout</td></tr>
+<tr><td><code>turnToPoint</code></td><td>Turns in place to face a point. The heading is worked out once, when the segment starts. With <code>reverse</code>, the back of the robot faces the point.</td><td>Same as turn</td></tr>
+<tr><td><code>wait</code></td><td>Stops for a fixed time.</td><td>The time is up</td></tr>
+<tr><td><code>waitUntil</code></td><td>Stops until a named condition is true.</td><td>The condition is true, or the timeout</td></tr>
+<tr><td><code>event</code></td><td>Runs your callback. Takes no time.</td><td>Immediately</td></tr>
+</tbody></table></div>
+<p>A few rules that are useful to know:</p>
+<ul>
+  <li>The timeout clock starts when the segment starts. The default timeout is 5000 ms.</li>
+  <li>Each new path segment starts fresh: it searches from its first point and forgets the previous segment's forward or reverse choice.</li>
+  <li>The chain moves on by at most one segment per loop. Events are the exception: they fire and the chain continues in the same loop.</li>
+  <li>After the last segment the drive stops. Events at the very end of the chain still fire.</li>
+</ul>
+
+<h2 id="builder">Writing paths in Java: PathBuilder</h2>
+<p>This is the same thing the visualizer's "Whole chain: Treadline" export produces. Headings are in degrees and times in milliseconds. (<code>shooter</code>, <code>intake</code> and <code>claw</code> in these samples stand for your own mechanism classes.)</p>
+<pre data-lang="java"><code>import org.blucruftc.pathing.*;
+
+PathChain chain = new PathBuilder()
+    .startPose(-53.66, -51.5, 49.8)                               // x, y, heading (degrees)
+
+    .driveTo(-41.27, -38.87)                                      // from the start pose; direction chosen automatically
+        .timeout(1000)                                            // modifiers apply to the last segment
+
+    .event("shoot")                                               // named event, bound below
+
+    .driveReverseTo(-20, -38)                                     // from where the last path ended; always back up
+        .maxPower(0.6)                                            // slow this segment down
+        .marker(0.5, "intakeOn")                                  // fire halfway along
+
+    .waitUntil("shooterReady", 2000)                              // named condition, 2 s timeout
+    .waitMs(500)
+
+    .turnTo(90).timeout(1000)                                     // turn in place
+    .turnToPoint(-58, -58)                                        // face a point
+    .run(() -&gt; telemetry.addLine("done"))                         // inline event
+    .build();
+
+chain.on("shoot", () -&gt; shooter.fire());
+chain.on("intakeOn", () -&gt; intake.setPower(1));
+chain.when("shooterReady", () -&gt; shooter.atSpeed());</code></pre>
+<p>The full list of builder methods is in the <a href="api.html#pathbuilder">API reference</a>.</p>
+
+<h3>Choosing points</h3>
+<p>A path is a list of points joined by straight lines, and the robot follows that exact polyline. Pure pursuit rounds corners on its own, by about the lookahead distance, so a few well-placed points go a long way. A sharp corner with long legs gets cut. If you need the robot to pass through a spot, put several points close together around it, or let the visualizer's smoothing do that for you.</p>
+<p>Start each path where the previous one ended. The follower drives whatever you give it, and a path that starts somewhere else will make the robot lunge toward it.</p>
+
+<h2 id="events">Events, markers and waitUntil</h2>
+<p>There are three ways to tie mechanisms to a path.</p>
+<h3>One point per spot</h3>
+<p><code>driveTo</code>, <code>driveForwardTo</code> and <code>driveReverseTo</code> start from wherever the chain currently ends: the last path's end point, or the start pose before any path. So a spot like an intake position is written once. Move it, and both the path that arrives there and the path that leaves follow. Pass several points to go through waypoints on the way: <code>.driveTo(new Point(10, 0), new Point(20, 12))</code>.</p>
+<p>The visualizer works the same way. Paths you draw are joined end to start and share one point. Its whole-chain export uses <code>driveTo</code> for them, and "Points and paths" gives the shared point one name. If you need a path that starts somewhere else, <code>follow(a, b, ...)</code> takes every point including the first, and the visualizer's "unlink" does the same for a drawn path.</p>
+<h3>Events: between segments</h3>
+<p>An event runs once when the chain reaches it, and takes no time. Use <code>.event("name")</code> with <code>chain.on("name", ...)</code>, or pass the code inline with <code>.run(() -> ...)</code>. Named events survive a round trip through a path file. Inline ones can't be stored in a file, since a file can't hold Java code. An event with nothing bound to its name does nothing.</p>
+<h3>Markers: partway along a path</h3>
+<p>A marker belongs to a path segment and fires once when the robot's progress along that segment first reaches a fraction from 0 to 1.</p>
+<pre data-lang="java"><code>.driveTo(b, c)
+    .marker(0.25, "intakeOn")           // a quarter of the way along
+    .marker(0.9, () -&gt; claw.open())     // inline version</code></pre>
+<p>Progress is measured by distance: <code>1 - distanceRemaining / pathLength</code>. So <code>0.5</code> means half the path's length is left, not half the time.</p>
+<h3>waitUntil: hold still until something is ready</h3>
+<p>The robot stops and waits for a condition, such as a shooter reaching speed. It always has a timeout so a broken sensor can't freeze your autonomous.</p>
+<pre data-lang="java"><code>.waitUntil("shooterReady", 2000)            // named: bind with chain.when("shooterReady", ...)
+.waitUntil(() -&gt; shooter.atSpeed(), 2000)   // inline</code></pre>
+<p>The simulator can't know when your shooter is ready, so in a path file a waitUntil has a <code>simMs</code> value: how long to pretend it takes. It only affects the simulation.</p>
+
+<h2 id="mirroring">Mirroring for the other alliance</h2>
+<p>Draw the autonomous for one alliance and flip it for the other:</p>
+<pre data-lang="java"><code>PathChain blue = buildCloseAuto();
+PathChain red = blue.mirrored();
+
+follower.follow(isRed ? red : blue);</code></pre>
+<p>Mirroring reflects across the x axis, which is how 6417 mapped positions between alliances in DECODE:</p>
+<div class="math">(x, y, heading)  becomes  (x, -y, -heading)</div>
+<p>It applies to path points, turn headings, turnToPoint targets and the start pose. Events, markers and conditions keep their names, and anything you bound with <code>on()</code> or <code>when()</code> before mirroring is carried over. So bind first, then mirror. Check that this is the right symmetry for your season's field before you rely on it.</p>
+
+<h2 id="format">Path file format</h2>
+<p>A path file is JSON with the extension <code>.path.json</code>. The visualizer writes it and the library reads it. Here is one with every segment type:</p>
+<pre data-lang="json" data-title="close_blue_preload.path.json"><code>{
+  "format": "blucru-path",
+  "version": 1,
+  "name": "close_blue_preload",
+  "alliance": "blue",
+  "startPose": { "x": -53.66, "y": -51.5, "heading": 49.8 },
+  "segments": [
+    { "type": "path", "points": [[-53.66, -51.5], [-41.27, -38.87]],
+      "direction": "auto", "timeoutMs": 1000, "maxPower": 1.0,
+      "markers": [ { "at": 0.5, "name": "intakeOn" } ] },
+    { "type": "event", "name": "shoot" },
+    { "type": "wait", "ms": 500 },
+    { "type": "waitUntil", "condition": "shooterReady", "timeoutMs": 2000, "simMs": 400 },
+    { "type": "turn", "heading": 90, "timeoutMs": 1000 },
+    { "type": "turnToPoint", "x": -58, "y": -58, "reverse": false, "timeoutMs": 1000 }
+  ],
+  "config": { "lookahead": 15 },
+  "robot": { "trackWidth": 15 },
+  "editor": { }
+}</code></pre>
+
+<h3>Top-level fields</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>format</code>, <code>version</code></td><td>Always <code>"blucru-path"</code> and <code>1</code>.</td></tr>
+<tr><td><code>name</code></td><td>A label for the path.</td></tr>
+<tr><td><code>alliance</code></td><td><code>"blue"</code> or <code>"red"</code>: which side it was drawn for.</td></tr>
+<tr><td><code>startPose</code></td><td>Where the robot starts. Inches, heading in degrees.</td></tr>
+<tr><td><code>segments</code></td><td>The chain, in order.</td></tr>
+<tr><td><code>config</code></td><td>Optional. Follower config keys to override for this path (see the <a href="api.html#config">config table</a>).</td></tr>
+<tr><td><code>robot</code></td><td>Optional. Robot profile keys to override in the simulation.</td></tr>
+<tr><td><code>editor</code></td><td>The visualizer's own state, such as each path's name and its raw waypoints before smoothing. The library ignores it.</td></tr>
+</tbody></table></div>
+
+<h3>Segment fields</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>Fields</th><th>Defaults</th></tr></thead>
+<tbody>
+<tr><td><code>path</code></td><td><code>points</code> (list of <code>[x, y]</code>, at least two), <code>direction</code>, <code>timeoutMs</code>, <code>maxPower</code>, <code>markers</code> (list of <code>{ "at", "name" }</code>)</td><td><code>"auto"</code>, 5000, 1.0, none</td></tr>
+<tr><td><code>turn</code></td><td><code>heading</code> (degrees), <code>timeoutMs</code></td><td>5000</td></tr>
+<tr><td><code>turnToPoint</code></td><td><code>x</code>, <code>y</code>, <code>reverse</code>, <code>timeoutMs</code></td><td>false, 5000</td></tr>
+<tr><td><code>wait</code></td><td><code>ms</code></td><td></td></tr>
+<tr><td><code>waitUntil</code></td><td><code>condition</code> (name), <code>timeoutMs</code>, <code>simMs</code></td><td>5000, 0</td></tr>
+<tr><td><code>event</code></td><td><code>name</code></td><td></td></tr>
+</tbody></table></div>
+<ul>
+  <li><code>points</code> is the exact polyline the robot follows. Smoothing has already been applied.</li>
+  <li><code>direction</code> is <code>"auto"</code>, <code>"forward"</code> or <code>"reverse"</code>.</li>
+  <li>Readers ignore keys they don't know, so newer files still load in older versions.</li>
+</ul>
+<p>You can also go the other way: <code>chain.toJson()</code> and <code>chain.save(file)</code> write a chain you built in Java to this format, so you can open it in the visualizer.</p>
+
+<div class="doc-next">
+  <a class="btn" href="tuning.html">Back: Tuning</a>
+  <a class="btn btn-primary" href="how-it-works.html">Next: How it works</a>
+</div>
+
+</main>
+</div>
+
+<footer id="site-footer">
+  <div class="wrap"><p>Treadline is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/Treadline">GitHub</a></p></div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How pure pursuit works on a tank drive | Treadline</title>
+<meta name="description" content="An interactive explanation of pure pursuit for tank drive robots: lookahead circle, goal point, cross-track error, tangent blending, cosine speed scaling and automatic reverse.">
+<meta name="theme-color" content="#070d2a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../" data-page="how-it-works">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site-header"></header>
+<noscript>
+  <p class="wrap"><a href="../index.html">Home</a> | <a href="getting-started.html">Get started</a> | <a href="tuning.html">Tuning</a> | <a href="paths.html">Paths</a> | <a href="how-it-works.html">How it works</a> | <a href="api.html">API</a> | <a href="../../visualizer/index.html">Visualizer</a></p>
+  <p class="wrap">The diagrams on this page need JavaScript. The text still explains each idea.</p>
+</noscript>
+
+<div class="wrap doc">
+<nav id="doc-side" class="doc-side" aria-label="Docs"></nav>
+<main id="main" class="doc-main">
+
+<h1>How pure pursuit works on a tank drive</h1>
+<p class="lede">Pure pursuit is one of the simplest ways to make a robot follow a path, and you can understand all of it with middle school geometry. This page builds it up one piece at a time. Every diagram is live: drag the robot around and watch what the controller decides.</p>
+
+<div class="note">
+  <p><b>Credit where it's due.</b> Our controller started from the <a href="https://wiki.purduesigbots.com/software/control-algorithms/basic-pure-pursuit" rel="noopener">Purdue SIGBots basic pure pursuit guide</a>, which 6417's code cites at the top of the file. Read it too. This page covers the same core idea and then the extra pieces we added for a heavy tank drive.</p>
+</div>
+
+<h2 id="idea">The idea: chase a point on the path</h2>
+<p>Think of a dog chasing a rabbit, or a carrot on a stick held in front of a donkey. The robot doesn't try to stay exactly on the line. It picks a point on the path a little way ahead, called the <strong>goal point</strong>, and drives toward it. As the robot moves, the goal point moves along the path, so the robot never catches it until the path ends.</p>
+<p>A tank drive is a good fit for this because it can only do two things: drive along the direction it's facing, and turn. "Face the goal point and drive" uses exactly those two things.</p>
+<p>Every loop, many times a second, the controller answers three questions:</p>
+<ol>
+  <li>Where is the goal point?</li>
+  <li>Which way should the robot face, and how far off is it?</li>
+  <li>How hard should it drive, and in which direction?</li>
+</ol>
+
+<h2 id="lookahead">The lookahead circle and the goal point</h2>
+<p>To find the goal point, draw a circle around the robot. Its radius is the <strong>lookahead distance</strong>. Wherever that circle crosses the path, that's a candidate. A circle can cross a line segment in two places, so the controller keeps the one closer to the end of that segment, which is the one further along the path.</p>
+
+<figure class="demo" id="demo-lookahead">
+  <canvas></canvas>
+  <p class="demo-fallback">This diagram needs JavaScript and a browser with canvas support.</p>
+  <div class="demo-controls">
+    <label>Lookahead <input type="range" min="4" max="30" step="1" value="15" data-k="lookahead"> <output data-out="lookahead">15</output> in</label>
+    <label><input type="checkbox" data-k="dynamicLookahead" checked> Shrink near the end</label>
+  </div>
+  <div class="demo-readout" aria-live="polite"></div>
+  <figcaption>Drag the robot (or focus the diagram and use the arrow keys). Hollow dots are every place the circle crosses the path. The white dot is the one the controller picks.</figcaption>
+</figure>
+
+<p>Things to try:</p>
+<ul>
+  <li><strong>Make the lookahead small.</strong> The goal point hugs the robot. On a real robot that means it reacts to every small error and tends to wobble.</li>
+  <li><strong>Make it large.</strong> The goal point jumps past the corner before the robot gets there, so the robot cuts the corner. It's smooth but less accurate.</li>
+  <li><strong>Drag the robot far from the path</strong> so the circle doesn't touch it. With nothing to aim at, the controller falls back to the next waypoint.</li>
+</ul>
+<p>The lookahead distance is the main trade-off in pure pursuit: small means accurate but twitchy, large means smooth but loose. 6417's robot used 15 inches.</p>
+
+<h3>How the crossing is found</h3>
+<p>The math is a circle-line intersection, which is the quadratic formula in disguise. Shift everything so the robot is at the origin, and call the segment's ends (x1, y1) and (x2, y2):</p>
+<div class="math">dx = x2 - x1        dy = y2 - y1        dr = length of the segment
+D  = x1*y2 - x2*y1
+discriminant = r*r*dr*dr - D*D        (r is the lookahead)</div>
+<p>If the discriminant is negative, the circle misses the line. Otherwise there are two solutions, one with plus and one with minus in front of the square root. The controller throws away any solution that lands on the line but outside the segment's ends.</p>
+<p>The controller also remembers which segment it last found a goal on and never searches behind it. That stops the robot from grabbing an earlier part of the path when the path crosses over itself. (The diagram above searches from the start each time so you can drag the robot anywhere.)</p>
+
+<h2 id="dynamic">Dynamic lookahead near the end</h2>
+<p>A fixed lookahead has a problem at the end of the path. Once the robot is closer than one lookahead to the last point, the circle sticks out past the end and there's nothing left to cross. Aiming straight at the last point from 15 inches away gives a sloppy arrival.</p>
+<p>So the lookahead shrinks as the robot gets close:</p>
+<div class="math">lookahead used = 0.85 * (distance to the end)
+                 but never more than 15 in, and never less than 2 in</div>
+<p>Because the circle is always a bit smaller than the distance left, it keeps crossing the path right up to the end, and the robot follows the line in instead of diving at the last point.</p>
+
+<figure class="demo" id="demo-dynamic">
+  <canvas></canvas>
+  <p class="demo-fallback">This diagram needs JavaScript and a browser with canvas support.</p>
+  <div class="demo-controls">
+    <label>Max lookahead <input type="range" min="4" max="30" step="1" value="15" data-k="lookahead"> <output data-out="lookahead">15</output> in</label>
+    <label><input type="checkbox" data-k="dynamicLookahead" checked> Shrink near the end</label>
+  </div>
+  <div class="demo-readout" aria-live="polite"></div>
+  <figcaption>Drag the robot toward the green end point. The solid circle is the lookahead in use and the dashed circle is the maximum. Untick the box to see what a fixed lookahead does.</figcaption>
+</figure>
+
+<h2 id="powers">From a goal point to wheel powers</h2>
+<p>Once it has a goal point, the controller works out two numbers and mixes them.</p>
+<h3>Forward power: how far is left?</h3>
+<p>The controller measures the <strong>distance remaining</strong> along the path: from the robot to the goal point, then along the rest of the path to the end. Forward power is a PD controller on that distance:</p>
+<div class="math">linear = pLinear * distanceRemaining  -  dLinear * speed
+         then add kSLinear in the same direction (a small push to beat friction)</div>
+<p>With the default <code>pLinear</code> of 0.038, anything more than about 25 inches from the end asks for full power, and the robot eases off as it closes in. The D term works like a brake: the faster the robot is going, the more it subtracts, which stops a heavy robot from sliding past the end.</p>
+<h3>Turning power: which way am I facing?</h3>
+<p>The <strong>target heading</strong> is the direction from the robot to the goal point (we'll adjust it twice below). The heading error is the difference between that and where the robot is facing. Turning power is another PD controller:</p>
+<div class="math">rot = pHeading * headingError  -  dHeading * turnRate
+      then add kSHeading in the same direction</div>
+<h3>Mixing</h3>
+<p>A tank turns by running its sides at different speeds, so:</p>
+<div class="math">left  = linear - rot
+right = linear + rot
+if either is beyond 1, divide both by the larger one so the ratio is kept</div>
+<p>That last line matters. If the robot wants full speed and a turn at once, scaling both sides down keeps the turn instead of clipping it away.</p>
+
+<h2 id="cte">Cross-track error correction</h2>
+<p>Plain pure pursuit has a blind spot. If the robot is driving parallel to the path but a few inches to one side, the goal point is still far ahead, so the angle to it is small and the robot drifts back onto the line slowly.</p>
+<p><strong>Cross-track error</strong> (CTE) is the sideways distance from the robot to the current path segment. It's signed: positive on one side, negative on the other. The controller adds a small steering correction in proportion to it:</p>
+<div class="math">target heading = angle to goal  +  cte * kCTE   (converted to degrees)</div>
+<p>With the default <code>kCTE</code> of 0.015, each inch off the path adds about 0.86 degrees of steering toward it. That's a gentle nudge on purpose. Too much and the robot weaves across the line.</p>
+
+<figure class="demo" id="demo-cte">
+  <canvas></canvas>
+  <p class="demo-fallback">This diagram needs JavaScript and a browser with canvas support.</p>
+  <div class="demo-controls">
+    <label>kCTE <input type="range" min="0" max="0.1" step="0.005" value="0.015" data-k="kCTE"> <output data-out="kCTE">0.015</output></label>
+    <label>Lookahead <input type="range" min="6" max="30" step="1" value="15" data-k="lookahead"> <output data-out="lookahead">15</output> in</label>
+  </div>
+  <div class="demo-readout" aria-live="polite"></div>
+  <figcaption>Drag the robot off the path. The red line is the cross-track error. The dashed white arrow points at the goal and the green arrow is the corrected target heading. Raise kCTE to see the difference clearly, and notice that a longer lookahead makes plain pursuit lazier about getting back.</figcaption>
+</figure>
+
+<h2 id="blend">Tangent blending at the end</h2>
+<p>Here's a problem that shows up in the last few inches. Say the robot is 3 inches from the end and 1 inch to the side. The angle to the end point is now about 18 degrees off the path direction, and it gets worse the closer the robot gets. A robot chasing that angle swings its nose around right at the end and finishes pointing the wrong way.</p>
+<p>For a tank that's a real cost, because the heading at the end of one path is the heading it starts the next one with.</p>
+<p>The fix: inside the last 10 inches of the final segment, gradually stop aiming at the goal point and start aiming along the path itself (its <strong>tangent</strong>).</p>
+<div class="math">w = distanceRemaining / tangentBlendDistance        (1 far away, 0 at the end)
+target heading = w * (angle to goal) + (1 - w) * (direction of the last segment)</div>
+
+<figure class="demo" id="demo-blend">
+  <canvas></canvas>
+  <p class="demo-fallback">This diagram needs JavaScript and a browser with canvas support.</p>
+  <div class="demo-controls">
+    <label>Blend distance <input type="range" min="0" max="30" step="1" value="10" data-k="tangentBlendDistance"> <output data-out="tangentBlendDistance">10</output> in</label>
+    <label><input type="checkbox" data-k="flipPath"> Path heading along -x (the ±180° seam)</label>
+    <label><input type="checkbox" data-k="tangentBlendWrapFix" checked> Wrap fix</label>
+  </div>
+  <div class="demo-readout" aria-live="polite"></div>
+  <figcaption>Drag the robot into the green dashed circle near the end. White dashed arrow: toward the goal. Blue dashed arrow: along the path. Solid green arrow: the blend the robot steers by. Set the blend distance to 0 to see the nose swing that it prevents.</figcaption>
+</figure>
+
+<h3>A bug we found by open-sourcing this</h3>
+<p>The blend above is a weighted average of two angles, and 6417's competition code did it with plain arithmetic on degrees. That works almost everywhere. It breaks in one spot: where angles wrap around from 180° to -180°.</p>
+<p>Say the path ends heading straight along -x, which is 180°. The robot is a hair to one side, so the angle to the goal comes out of the math as -179°. Those two directions are only 1° apart. But average the numbers 180 and -179 and you get about 0°, which points the exact opposite way. In the last few inches of a path like that, the robot was being told to spin around.</p>
+<p>It's the same trap as averaging 11:58 pm and 12:02 am and getting noon.</p>
+<p>We never noticed in competition because it only happens on paths that end facing almost exactly along -x. Writing the algorithm down for other teams, and testing it in a simulator from every direction, is what exposed it. Treadline now measures the difference between the two angles the short way round before blending:</p>
+<div class="math">d = (direction of the last segment) - (angle to goal), wrapped into -180..180
+target heading = (angle to goal) + (1 - w) * d</div>
+<p>Away from the seam this gives exactly the same answer as the original formula. To see the bug, tick "Path heading along -x" in the diagram above, keep the robot just above the path near its end, and untick "Wrap fix". The green arrow swings around to point backwards. The config key is <code>tangentBlendWrapFix</code>, on by default; turning it off reproduces 6417's original behaviour exactly.</p>
+
+<h2 id="cosine">Cosine speed scaling</h2>
+<p>A mecanum robot can drive toward a point no matter which way it faces. A tank can't. If the goal is 90 degrees to the side and the robot floors it, it drives away from the path in a big arc.</p>
+<p>So the forward power is multiplied by the cosine of the heading error:</p>
+<div class="math">linear = linear * max(minSpeedScale, |cos(headingError)|)</div>
+<p>Cosine is a natural choice: it's the fraction of the robot's motion that actually goes toward the goal. Facing the goal, cos(0°) = 1 and the robot gets full power. At 60° off it gets half. At 90° it would get nothing, so there's a floor (0.1 by default) that keeps the robot creeping instead of stalling. The effect is that the robot turns first and then accelerates, without anyone writing a "turn first" rule.</p>
+
+<figure class="demo" id="demo-cosine">
+  <canvas></canvas>
+  <p class="demo-fallback">This diagram needs JavaScript and a browser with canvas support.</p>
+  <div class="demo-controls">
+    <label><input type="checkbox" data-k="headingSpeedScaling" checked> Heading speed scaling</label>
+    <label>Floor <input type="range" min="0" max="0.5" step="0.05" value="0.1" data-k="minSpeedScale"> <output data-out="minSpeedScale">0.1</output></label>
+  </div>
+  <div class="demo-readout" aria-live="polite"></div>
+  <figcaption>Drag the white goal point around the robot. The green arrow shows how much forward power survives. The graph plots the same thing for every heading error, with the dot at the current one.</figcaption>
+</figure>
+
+<p>The absolute value is there for the next section: when the robot is backing up, the "error" is measured from its rear, and the same curve applies.</p>
+
+<h2 id="reverse">Auto-reverse with hysteresis</h2>
+<p>If the goal point is behind the robot, there are two ways to get there. Spin 180 degrees and drive forward, or just back up. For a 45 lb tank, backing up is usually much faster.</p>
+<p>The controller looks at the angle between the robot's front and the goal point:</p>
+<ul>
+  <li>If it's more than <strong>130°</strong>, the goal is well behind, so the robot switches to reverse.</li>
+  <li>Once in reverse, it only goes back to forward when the angle drops below <strong>80°</strong>.</li>
+</ul>
+<p>In reverse, everything flips: the target heading is turned by 180° so the <em>back</em> of the robot points at the goal, and the forward power is negated.</p>
+<p>Why two thresholds and not one? Imagine a single threshold at 90°, with the goal sitting at 89°, 91°, 90°... as the robot jitters. It would flip between forward and reverse every loop, and each flip asks the robot to turn the other way. The gap between 80° and 130° is called <strong>hysteresis</strong>. Inside it the robot keeps doing whatever it was already doing, so it commits to a choice. A thermostat does the same thing to avoid clicking on and off.</p>
+
+<figure class="demo" id="demo-reverse">
+  <canvas></canvas>
+  <p class="demo-fallback">This diagram needs JavaScript and a browser with canvas support.</p>
+  <div class="demo-controls">
+    <label>Enter reverse above <input type="range" min="90" max="175" step="5" value="130" data-k="reverseEnterDeg"> <output data-out="reverseEnterDeg">130</output>°</label>
+    <label>Exit reverse below <input type="range" min="10" max="90" step="5" value="80" data-k="reverseExitDeg"> <output data-out="reverseExitDeg">80</output>°</label>
+  </div>
+  <div class="demo-readout" aria-live="polite"></div>
+  <figcaption>Drag the goal slowly in a circle around the robot. It switches to reverse (orange) when the goal passes 130°, but coming back it stays in reverse until 80°. The yellow band is where it remembers its last choice.</figcaption>
+</figure>
+
+<p>You can also force a path segment to be forward only or reverse only. That's useful when the mechanism on one end of the robot has to arrive first.</p>
+
+<h2 id="together">All of it together</h2>
+<p>Here is the whole controller driving a simulated tank. The simulation is a simple model: each side of the drivetrain has a top speed, a bit of static friction, and takes a moment to speed up or coast down. It's the same model the Treadline visualizer uses, with the default robot.</p>
+
+<figure class="demo" id="demo-sim">
+  <canvas></canvas>
+  <p class="demo-fallback">This simulation needs JavaScript and a browser with canvas support.</p>
+  <div class="demo-controls demo-ui">
+    <button type="button" class="go" data-act="play">Run</button>
+    <button type="button" data-act="reset">Reset</button>
+    <button type="button" data-act="flip">Turn robot around</button>
+    <label>Direction
+      <select data-k="direction"><option value="auto" selected>auto</option><option value="forward">forward only</option><option value="reverse">reverse only</option></select>
+    </label>
+    <label>Speed
+      <select data-k="speed"><option value="1" selected>1x</option><option value="0.5">0.5x</option><option value="0.2">0.2x</option></select>
+    </label>
+  </div>
+  <div class="demo-controls">
+    <label>Lookahead <input type="range" min="4" max="30" step="1" value="15" data-k="lookahead"> <output data-out="lookahead">15</output> in</label>
+    <label>kCTE <input type="range" min="0" max="0.1" step="0.005" value="0.015" data-k="kCTE"> <output data-out="kCTE">0.015</output></label>
+    <label>Blend <input type="range" min="0" max="30" step="1" value="10" data-k="tangentBlendDistance"> <output data-out="tangentBlendDistance">10</output> in</label>
+    <label><input type="checkbox" data-k="headingSpeedScaling" checked> Speed scaling</label>
+  </div>
+  <div class="demo-readout" aria-live="polite"></div>
+  <figcaption>Before running, drag the robot, the white heading handle, or any path point. While it runs you can grab the robot and shove it off the path. The bars in the corner are left and right wheel power. The trail is blue when driving forward and orange in reverse.</figcaption>
+</figure>
+
+<p>Experiments worth a minute each:</p>
+<ul>
+  <li><strong>Turn the robot around</strong> and run it in auto. It backs through the whole path. Then switch to "forward only" and watch it spin first.</li>
+  <li><strong>Lookahead 4</strong> versus <strong>lookahead 30</strong>. Watch the corners, and watch how steady the wheel power bars are.</li>
+  <li><strong>Turn off speed scaling</strong> and start the robot facing sideways. Compare how far it strays.</li>
+  <li><strong>Shove the robot</strong> mid-run and see cross-track correction and the lookahead pull it back.</li>
+  <li><strong>Drag a path point</strong> to make a hairpin. Pure pursuit on a polyline has limits, and it's good to see them. In the visualizer, smoothing the corner fixes most of this.</li>
+</ul>
+
+<h2 id="next">Where to go next</h2>
+<ul>
+  <li>Draw your own paths on a full field in the <a href="../../visualizer/index.html">visualizer</a>.</li>
+  <li>See every number on this page in the <a href="api.html#config">config table</a>, and how to tune them in the <a href="tuning.html">tuning guide</a>.</li>
+  <li>Read the <a href="https://wiki.purduesigbots.com/software/control-algorithms/basic-pure-pursuit" rel="noopener">Purdue SIGBots guide</a> for another take on the basic algorithm.</li>
+  <li>Read the source on <a href="https://github.com/Blu-Cru/Treadline" rel="noopener">GitHub</a>. The controller is short, and <code>SPEC.md</code> lists the whole algorithm in pseudocode.</li>
+</ul>
+
+<div class="doc-next">
+  <a class="btn" href="paths.html">Back: Paths</a>
+  <a class="btn" href="api.html">Next: API reference</a>
+</div>
+
+</main>
+</div>
+
+<footer id="site-footer">
+  <div class="wrap"><p>Treadline is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/Treadline">GitHub</a></p></div>
+</footer>
+<script src="../assets/site.js"></script>
+<script src="../assets/pursuit-demo.js"></script>
+</body>
+</html>

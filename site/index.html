@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treadline: pure pursuit for tank drives in FTC</title>
+<meta name="description" content="Treadline is an open-source pure pursuit path follower for tank and six-wheel drives in FTC, with a browser visualizer, automatic tuning and runtime path files. From FTC team 6417 Blu Cru.">
+<meta name="theme-color" content="#070d2a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-root="" data-page="home">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site-header"></header>
+<noscript>
+  <p class="wrap"><a href="index.html">Home</a> | <a href="docs/getting-started.html">Get started</a> | <a href="docs/tuning.html">Tuning</a> | <a href="docs/paths.html">Paths</a> | <a href="docs/how-it-works.html">How it works</a> | <a href="docs/api.html">API</a> | <a href="../visualizer/index.html">Visualizer</a></p>
+</noscript>
+
+<main id="main">
+
+<section class="hero">
+  <div class="wrap hero-cols">
+    <div>
+      <h1>Path following for robots that can't strafe.</h1>
+      <p class="lead">Open-source pure pursuit for tank and six-wheel drives in FTC. Draw a path, watch a simulated tank drive it, then run it on your robot.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="../visualizer/index.html">Open the visualizer</a>
+        <a class="btn" href="docs/getting-started.html">Get started</a>
+      </div>
+      <p class="hero-note">By <a href="https://www.blucruftc.org" rel="noopener">FTC #6417 Blu Cru</a>. Free and MIT licensed.</p>
+    </div>
+    <figure class="hero-video">
+      <div class="video">
+        <iframe src="https://www.youtube-nocookie.com/embed/nxkgpJDhrgo?start=44&amp;end=80&amp;rel=0" title="6417's close-side autonomous at the 2026 FTC World Championship, seen from above" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <figcaption><strong>Watch it run.</strong> Our close-side autonomous at the 2026 FTC World Championship.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap">
+    <dl class="plate">
+      <div><dt>Team</dt><dd>FTC #6417 Blu Cru</dd></div>
+      <div><dt>Season</dt><dd>DECODE, 2025-26</dd></div>
+      <div><dt>Drivetrain</dt><dd>Six-wheel tank</dd></div>
+      <div><dt>Shooter</dt><dd>Triple</dd></div>
+      <div><dt>Weight</dt><dd>Over 45 lb</dd></div>
+      <div><dt>Autonomous</dt><dd>All pathing on Treadline</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap trio">
+    <div>
+      <h2>Library</h2>
+      <p>Plain Java with no dependencies. It follows your path and picks forward or reverse on its own.</p>
+      <a class="more" href="docs/getting-started.html">Get started</a>
+    </div>
+    <div>
+      <h2>Visualizer</h2>
+      <p>Draw a path on the field and watch the real controller drive it on a simulated tank.</p>
+      <a class="more" href="../visualizer/index.html">Open the visualizer</a>
+    </div>
+    <div>
+      <h2>Tuner</h2>
+      <p>One OpMode that measures your drivetrain, then tunes the gains by driving test moves.</p>
+      <a class="more" href="docs/tuning.html">Tuning guide</a>
+    </div>
+  </div>
+</section>
+
+<section class="section alt closing">
+  <div class="wrap">
+    <p>New to pure pursuit? <a href="docs/how-it-works.html">See how it works</a>, with diagrams you can drag.</p>
+    <p>Driving mecanum? Use <a href="https://pedropathing.com" rel="noopener">Pedro Pathing</a>. Treadline is for drives that can't strafe.</p>
+  </div>
+</section>
+
+</main>
+
+<footer id="site-footer">
+  <div class="wrap"><p>Treadline is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/Treadline">GitHub</a></p></div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

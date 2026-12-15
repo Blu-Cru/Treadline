@@ -1,0 +1,24 @@
+{
+  "format": "blucru-path",
+  "version": 1,
+  "name": "g2_corner",
+  "startPose": {
+    "x": 0,
+    "y": 0,
+    "heading": 0
+  },
+  "segments": [
+    {
+      "type": "path",
+      "points": [
+        [0, 0],
+        [30, 0],
+        [30, 30]
+      ],
+      "direction": "auto",
+      "timeoutMs": 5000,
+      "maxPower": 1,
+      "markers": []
+    }
+  ]
+}
