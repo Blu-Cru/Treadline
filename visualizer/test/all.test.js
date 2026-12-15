@@ -13,7 +13,7 @@ import { parseLog, traceToLogCsv } from '../js/core/logs.js';
 import { createTuner, runCost } from '../js/core/autotune.js';
 import { BRAND } from '../js/core/brand.js';
 import { EXAMPLES, STARTER, exampleDoc } from '../js/core/examples.js';
-import { FIELD } from '../js/core/field.js';
+import { FIELD, FIELDS, setField } from '../js/core/field.js';
 import { remoteTests } from './remote.test.js';
 
 const CFG = { ...DEFAULT_CONFIG }, ROBOT = { ...DEFAULT_ROBOT };
@@ -946,6 +946,26 @@ test('field schematic sanity: goals in the -x corners, mirrored pairs', () => {
   eq(FIELD.gates.map((g) => g.id).sort(), ['blueGate', 'redGate']);
   eq(FIELD.artifacts.length, 24);
   ok(FIELD.artifacts.every((a) => FIELD.artifacts.some((m) => m.x === a.x && m.y === -a.y && m.color === a.color)));
+});
+
+test('BIOBUZZ field: point symmetric, and the choice is saved with the path', () => {
+  const b = FIELDS.biobuzz;
+  eq(Object.keys(FIELDS), ['decode', 'biobuzz']);
+  // every solid thing has a partner turned half a turn about the centre
+  const key = (o) => JSON.stringify(o.poly.map((p) => [Math.round(p[0] * 100), Math.round(p[1] * 100)]).sort());
+  const turned = (o) => JSON.stringify(o.poly.map((p) => [Math.round(-p[0] * 100), Math.round(-p[1] * 100)]).sort());
+  for (const o of b.obstacles) ok(b.obstacles.some((m) => m.alliance !== o.alliance && key(m) === turned(o)), o.id + ' has no partner');
+  eq(b.obstacles.filter((o) => /Flower/.test(o.id)).length, 4);
+  eq(b.overhead.length, 4);
+  // red is on the -x side
+  ok(b.obstacles.find((o) => o.id === 'redHiveBar').poly.every((p) => p[0] < 0));
+  // setField switches what FIELD means, and falls back to DECODE
+  eq(setField('biobuzz').id, 'biobuzz'); eq(FIELD.id, 'biobuzz');
+  eq(setField('nope').id, 'decode'); eq(FIELD.id, 'decode');
+  // the field rides in the path file's editor block
+  const d = sampleDoc(); d.field = 'biobuzz';
+  eq(fromPathFile(serializePathFile(d)).field, 'biobuzz');
+  eq('field' in fromPathFile(serializePathFile(sampleDoc())), false);
 });
 
 // ---------------------------------------------------------------------------------------------

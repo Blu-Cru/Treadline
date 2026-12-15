@@ -1,6 +1,6 @@
 // Field canvas: drawing and mouse editing.
 import { S, on, mutate, commit, select, setTime, poseAt, rowAt } from './store.js';
-import { FIELD } from '../core/field.js';
+import { FIELD, setField } from '../core/field.js';
 import { footprint } from '../core/collision.js';
 import { newSegment } from '../core/pathfile.js';
 import { fmtNum, theme } from './dom.js';
@@ -149,7 +149,18 @@ export function createFieldView(canvas, readout) {
       ctx.fillStyle = ob.alliance === 'blue' ? C.goalBlue : C.goalRed; ctx.fill();
       const cx = (ob.poly[0][0] + ob.poly[1][0] + ob.poly[2][0]) / 3, cy = (ob.poly[0][1] + ob.poly[1][1] + ob.poly[2][1]) / 3;
       const s = w2s(cx, cy);
-      if (view.scale > 3.2) label(ob.alliance === 'blue' ? 'blue goal' : 'red goal', s[0], s[1], C.chalk, 'center', 10, true, true);
+      if (ob.short && view.scale > 3.2) label(ob.short, s[0], s[1], C.chalk, 'center', 10, true, true);
+    }
+    // things that hang over the tiles (robots drive under them): dashed outlines
+    for (const o of FIELD.overhead) {
+      poly(o.poly, true);
+      ctx.strokeStyle = o.alliance === 'blue' ? C.goalBlue : C.goalRed; ctx.lineWidth = Math.max(1.5, 0.4 * view.scale);
+      ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+      if (o.short && view.scale > 3.2) {
+        // named once, between its two halves and clear of the axis labels at the centre
+        const xs = o.poly.map((p) => p[0]), s = w2s((Math.min(...xs) + Math.max(...xs)) / 2, -5);
+        label(o.short, s[0], s[1], C.chalk2, 'center', 10);
+      }
     }
     // ramps: where scored artifacts roll down the side wall to the gate
     for (const r of FIELD.ramps) {
@@ -185,12 +196,7 @@ export function createFieldView(canvas, readout) {
       ctx.strokeStyle = C.chalk; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(s[0] - 4, s[1]); ctx.lineTo(s[0] + 4, s[1]); ctx.moveTo(s[0], s[1] - 4); ctx.lineTo(s[0], s[1] + 4); ctx.stroke();
     }
     if (view.scale > 2.5) {
-      let s = w2s(-46, 0); label('launch zone', s[0], s[1], C.chalk2, 'center', 10);
-      s = w2s(63, 0); label('launch', s[0], s[1], C.chalk2, 'center', 10);
-      s = w2s(60, -58); label('blue load', s[0], s[1], C.chalk2, 'center', 10);
-      s = w2s(60, 58); label('red load', s[0], s[1], C.chalk2, 'center', 10);
-      s = w2s(39, -33); label('red base', s[0], s[1], C.chalk2, 'center', 10);
-      s = w2s(39, 33); label('blue base', s[0], s[1], C.chalk2, 'center', 10);
+      for (const l of FIELD.labels) { const s = w2s(l.x, l.y); label(l.text, s[0], s[1], C.chalk2, 'center', 10); }
     }
   }
 

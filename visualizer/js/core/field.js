@@ -17,7 +17,8 @@ const GATE_REACH = 9;        // how far the gate arm reaches in from the wall
 const flip = (pts) => pts.map((p) => [p[0], -p[1]]);
 const both = (blue) => [
   { ...blue, alliance: 'blue' },
-  { ...blue, alliance: 'red', id: blue.id.replace('blue', 'red'), label: blue.label.replace('Blue', 'Red'), poly: flip(blue.poly).reverse() },
+  { ...blue, alliance: 'red', id: blue.id.replace('blue', 'red'), label: blue.label.replace('Blue', 'Red'),
+    short: blue.short ? blue.short.replace('blue', 'red') : undefined, poly: flip(blue.poly).reverse() },
 ];
 
 // Artifacts on the blue side, [x, y, colour]. The red side mirrors them.
@@ -28,11 +29,14 @@ const BLUE_ARTIFACTS = [
   [58.7, -69.2, 'purple'], [63.9, -69.2, 'green'], [69.1, -69.2, 'purple'],
 ];
 
-export const FIELD = {
+const DECODE = {
+  id: 'decode',
+  name: 'DECODE (2025-26)',
+  note: 'DECODE field (schematic)',
   half: H,
   // Solid things the robot cannot drive through (convex polygons).
   obstacles: [
-    ...both({ id: 'blueGoal', label: 'Blue goal', poly: [[-H, -H + RAMP], [GOAL_X, -H + RAMP], [-H, -GOAL_Y]] }),
+    ...both({ id: 'blueGoal', label: 'Blue goal', short: 'blue goal', poly: [[-H, -H + RAMP], [GOAL_X, -H + RAMP], [-H, -GOAL_Y]] }),
   ],
   // Ramps and gates: drawn, and worth steering around, but not checked as obstacles because
   // robots are meant to touch the gate.
@@ -66,7 +70,78 @@ export const FIELD = {
     ...BLUE_ARTIFACTS.map(([x, y, color]) => ({ x, y, color })),
     ...BLUE_ARTIFACTS.map(([x, y, color]) => ({ x, y: -y, color })),
   ],
+  overhead: [],
   aimPoints: [
     { x: -56.75, y: -59.25, alliance: 'blue' }, { x: -56.75, y: 59.25, alliance: 'red' },
   ],
+  labels: [
+    { x: -46, y: 0, text: 'launch zone' }, { x: 63, y: 0, text: 'launch' },
+    { x: 60, y: -58, text: 'blue load' }, { x: 60, y: 58, text: 'red load' },
+    { x: 39, y: -33, text: 'red base' }, { x: 39, y: 33, text: 'blue base' },
+  ],
 };
+
+// ---------------------------------------------------------------------------------------------
+// BIOBUZZ. Red is on the -x side and the audience on the -y side, the frame 6417's BIOBUZZ robot
+// code uses (field centre at the origin). Sizes are from the game manual's section 9: HIVE frame
+// 49.46 in wide and 38.95 in deep at its base, HIVES 25.5 in apart, CELLS 12.04 in long with
+// 18.84 in between them and 20 in wide, LOADING ZONES 23 by 11 in, GARDENS 23 by 2 in. The four
+// FLOWERS sit on the walls a tile from the centre lines. The field is point symmetric, so blue
+// is red turned half a turn.
+const turn = (pts) => pts.map((p) => [-p[0], -p[1]]);
+const pair = (red) => [
+  { ...red, alliance: 'red' },
+  { ...red, alliance: 'blue', id: red.id.replace('red', 'blue'), label: red.label.replace('Red', 'Blue'),
+    short: red.short ? red.short.replace('red', 'blue') : undefined, poly: turn(red.poly) },
+];
+const flower = (id, label, alliance, poly) => ({ id, label, alliance, poly });
+const BAR = [22.13, 24.73];   // a HIVE frame base bar, measured out from the centre line
+const BAR_HALF = 19.475;
+const cell = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+
+const BIOBUZZ = {
+  id: 'biobuzz',
+  name: 'BIOBUZZ (2026-27)',
+  note: 'BIOBUZZ field (schematic)',
+  half: H,
+  obstacles: [
+    // the two base bars of the HIVE frame, which lie on the tiles
+    ...pair({ id: 'redHiveBar', label: 'Red HIVE frame', poly: [[-BAR[1], -BAR_HALF], [-BAR[0], -BAR_HALF], [-BAR[0], BAR_HALF], [-BAR[1], BAR_HALF]] }),
+    // FLOWERS on the walls: red on the left and far walls, blue on the right and audience walls
+    flower('redFlowerSide', 'Red FLOWER', 'red', [[-H, -27.35], [-H + 2.1, -27.35], [-H + 3.8, -24], [-H + 2.1, -20.65], [-H, -20.65]]),
+    flower('redFlowerFar', 'Red FLOWER', 'red', [[-20.65, H], [-20.65, H - 2.1], [-24, H - 3.8], [-27.35, H - 2.1], [-27.35, H]]),
+    flower('blueFlowerSide', 'Blue FLOWER', 'blue', [[H, 27.35], [H - 2.1, 27.35], [H - 3.8, 24], [H - 2.1, 20.65], [H, 20.65]]),
+    flower('blueFlowerAudience', 'Blue FLOWER', 'blue', [[20.65, -H], [20.65, -H + 2.1], [24, -H + 3.8], [27.35, -H + 2.1], [27.35, -H]]),
+  ],
+  ramps: [],
+  gates: [],
+  zones: [
+    { id: 'redLoad', label: 'Red loading', kind: 'red', color: 'red', poly: [[-H, 24.5], [-H + 11, 24.5], [-H + 11, 47.5], [-H, 47.5]] },
+    { id: 'blueLoad', label: 'Blue loading', kind: 'blue', color: 'blue', poly: [[H, -24.5], [H - 11, -24.5], [H - 11, -47.5], [H, -47.5]] },
+  ],
+  tapes: [
+    // GARDENS: a strip of tape along the wall in opposite corners
+    { color: 'red', line: [-H, -H + 2, -H + 23, -H + 2] }, { color: 'blue', line: [H, H - 2, H - 23, H - 2] },
+  ],
+  artifacts: [],
+  // The HIVES hang over the tiles, so robots drive under them. Each is two CELLS end to end.
+  overhead: [
+    ...pair({ id: 'redCellAudience', label: 'Red CELL', short: 'red hive', poly: cell(-22.75, -2.75, -21.46, -9.42) }),
+    ...pair({ id: 'redCellFar', label: 'Red CELL', poly: cell(-22.75, -2.75, 9.42, 21.46) }),
+  ],
+  aimPoints: [],
+  labels: [
+    { x: -60, y: 54, text: 'red load' }, { x: 60, y: -54, text: 'blue load' },
+    { x: -58, y: -64, text: 'red garden' }, { x: 58, y: 64, text: 'blue garden' },
+    { x: 48, y: -67, text: 'audience' },
+  ],
+};
+
+export const FIELDS = { decode: DECODE, biobuzz: BIOBUZZ };
+
+/** The field being drawn and checked. Importers see it change when setField() is called. */
+export let FIELD = DECODE;
+export function setField(id) {
+  FIELD = FIELDS[id] || DECODE;
+  return FIELD;
+}

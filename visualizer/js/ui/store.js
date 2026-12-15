@@ -3,6 +3,7 @@ import { DEFAULT_CONFIG, DEFAULT_ROBOT, withDefaults, diffFromDefaults } from '.
 import { resolveDoc, mirrorDoc, cloneDoc, newDoc, toPathFile, fromPathFile, pathNames } from '../core/pathfile.js';
 import { simulate } from '../core/sim.js';
 import { computeWarnings } from '../core/collision.js';
+import { setField } from '../core/field.js';
 import { STARTER, exampleDoc } from '../core/examples.js';
 
 const STORAGE_KEY = 'blucru-pathing-visualizer.v1';
@@ -47,6 +48,7 @@ export function recompute() {
   // Every path in the editor has a name that is a valid, unique Java identifier.
   const names = pathNames(S.doc);
   S.doc.segments.forEach((s, i) => { if (s.type === 'path' && s.name !== names[i]) s.name = names[i]; });
+  setField(S.doc.field);   // goals, walls and obstacles come from the path's field
   S.cfg = withDefaults(DEFAULT_CONFIG, S.doc.config);
   S.robot = safeRobot(withDefaults(DEFAULT_ROBOT, S.doc.robot));
   S.resolved = resolveDoc(S.doc);

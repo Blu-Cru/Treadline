@@ -159,7 +159,8 @@ export function toPathFile(doc) {
     segments,
     config: { ...(doc.config || {}) },
     robot: { ...(doc.robot || {}) },
-    editor: { tool: 'visualizer', segments: editorSegs },
+    // which field drawing the path was made on (the library ignores the editor block)
+    editor: doc.field && doc.field !== 'decode' ? { tool: 'visualizer', field: doc.field, segments: editorSegs } : { tool: 'visualizer', segments: editorSegs },
   };
 }
 
@@ -209,6 +210,7 @@ export function fromPathFile(input) {
     config: f.config && typeof f.config === 'object' ? { ...f.config } : {},
     robot: f.robot && typeof f.robot === 'object' ? { ...f.robot } : {},
   };
+  if (f.editor && typeof f.editor.field === 'string' && f.editor.field !== 'decode') doc.field = f.editor.field;
   const ed = f.editor && Array.isArray(f.editor.segments) && f.editor.segments.length === f.segments.length
     ? f.editor.segments : null;
   let cursor = [doc.startPose.x, doc.startPose.y];

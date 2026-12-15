@@ -1,6 +1,7 @@
 // Entry point: wires the store, the field, the charts, the panels, dialogs and shortcuts.
 import { BRAND, TEAM_CREDIT, TEAM_URL, REPO_URL } from '../core/brand.js';
 import { S, on, emit, init, mutate, commit, undo, redo, canUndo, canRedo, loadDoc, setUi, select, setTime, rowAt } from './store.js';
+import { FIELDS } from '../core/field.js';
 import { h, $, clear, download, copyText, pickFiles, readFile, toast, modal, fmtNum, theme, iconBtn, labelBtn, menu } from './dom.js';
 import { icon } from './icons.js';
 import { createFieldView } from './fieldview.js';
@@ -47,7 +48,7 @@ function renderSettings(body) {
       row('profile', 'robot', 'Robot profile', 'Top speed, track width and size of the simulated robot.' + changed(nRobot))),
     h('div.nav-group', null,
       h('h3', null, 'Lab'),
-      row('field', 'image', 'Field background', 'The DECODE schematic, or your own field image.'),
+      row('field', 'image', 'Field background', 'The field drawing, or your own field image.'),
       row('log', 'history', 'Log replay', S.log ? 'Showing ' + (S.logName || 'a log') + '.' : 'Lay a real run from the robot over the simulation.'),
       row('tune', 'wand', 'Auto-tune in sim', 'Search for better gains on the simulated robot.')),
     h('div.nav-group', null,
@@ -61,7 +62,7 @@ function renderSettings(body) {
 
 function renderFieldSettings(body) {
   body.append(h('div.sect', null,
-    h('label.check', null, h('input', { type: 'checkbox', checked: S.ui.schematic, dataset: { k: 'schem' }, onchange: (e) => setUi({ schematic: e.target.checked }) }), h('span', null, 'Draw the DECODE field (schematic)')),
+    h('label.check', null, h('input', { type: 'checkbox', checked: S.ui.schematic, dataset: { k: 'schem' }, onchange: (e) => setUi({ schematic: e.target.checked }) }), h('span', null, 'Draw the field (schematic). Pick which field under the field view.')),
     h('div.row.wrap', null,
       labelBtn('upload', 'Upload field image', async () => {
         const f = await pickFiles('image/*', true);
@@ -367,7 +368,8 @@ function helpDialog() {
 const SNAPS = [0, 0.5, 1, 3, 6];
 function mirrorNow() { mutate((d) => { const m = mirrorDoc(d); Object.assign(d, m); }); toast('Mirrored to the ' + S.doc.alliance + ' alliance'); }
 function newPath() {
-  loadDoc({ ...newDoc(), startPose: { ...S.doc.startPose }, alliance: S.doc.alliance, config: { ...S.doc.config }, robot: { ...S.doc.robot } });
+  loadDoc({ ...newDoc(), startPose: { ...S.doc.startPose }, alliance: S.doc.alliance, config: { ...S.doc.config }, robot: { ...S.doc.robot },
+    ...(S.doc.field ? { field: S.doc.field } : {}) });
   toast('Started fresh. Gains and robot profile were kept; undo brings the old paths back.');
 }
 const tb = {};
@@ -441,8 +443,19 @@ function renderTools() {
 }
 on('ui', renderTools);
 renderTools();
-const renderFieldNote = () => { const el = $('#field-note'); el.textContent = S.ui.schematic ? 'DECODE field (schematic)' : ''; el.hidden = !S.ui.schematic; };
+// Under the field: which field is drawn, as a picker. The choice is saved with the path.
+const renderFieldNote = () => {
+  const el = clear($('#field-note'));
+  el.hidden = !S.ui.schematic;
+  if (!S.ui.schematic) return;
+  const cur = FIELDS[S.doc.field] ? S.doc.field : 'decode';
+  const sel = h('select.field-pick', { title: 'Which field to draw', 'aria-label': 'Field',
+    onchange: (e) => mutate((d) => { if (e.target.value === 'decode') delete d.field; else d.field = e.target.value; }) },
+    Object.values(FIELDS).map((f) => h('option', { value: f.id, selected: f.id === cur }, f.name)));
+  el.append(h('span', null, 'Field '), sel, h('span', null, ' schematic'));
+};
 on('ui', renderFieldNote);
+on('doc', renderFieldNote);
 renderFieldNote();
 
 // ---------------------------------------------------------------------------------------------
