@@ -1,18 +1,18 @@
 import React from 'react';
 
 /**
- * TreadlineProjectCard
+ * BluPathingProjectCard
  *
  * A self-contained card for the Blu Cru site's outreach or projects page.
  * No dependencies beyond React, and no CSS file: the styles are inline so it can be
  * pasted into any Create React App project.
  *
  * Usage:
- *   import TreadlineProjectCard from './components/TreadlineProjectCard';
- *   <TreadlineProjectCard />
+ *   import BluPathingProjectCard from './components/BluPathingProjectCard';
+ *   <BluPathingProjectCard />
  *
- * The links are plain <a> tags on purpose. Treadline is a set of static pages in
- * public/treadline/, not a React route, so the browser has to do a normal page load.
+ * The links are plain <a> tags on purpose. Blu Pathing is a set of static pages in
+ * public/blupathing/, not a React route, so the browser has to do a normal page load.
  * Do not swap them for react-router <Link>.
  */
 
@@ -104,21 +104,21 @@ function Diagram() {
   );
 }
 
-export default function TreadlineProjectCard({
-  siteHref = '/treadline/site/index.html',
-  visualizerHref = '/treadline/visualizer/index.html',
-  explainerHref = '/treadline/site/docs/how-it-works.html',
-  githubHref = 'https://github.com/Blu-Cru/Treadline',
+export default function BluPathingProjectCard({
+  siteHref = '/blupathing/site/index.html',
+  visualizerHref = '/blupathing/visualizer/index.html',
+  explainerHref = '/blupathing/site/docs/how-it-works.html',
+  githubHref = 'https://github.com/Blu-Cru/BluPathing',
 }) {
   return (
-    <section style={styles.section} aria-labelledby="treadline-card-title">
+    <section style={styles.section} aria-labelledby="blupathing-card-title">
       <div style={styles.layout}>
         <div style={styles.text}>
           <p style={styles.eyebrow}>Open-source project</p>
-          <h2 id="treadline-card-title" style={styles.title}>Treadline</h2>
+          <h2 id="blupathing-card-title" style={styles.title}>Blu Pathing</h2>
           <p style={styles.tagline}>Pure pursuit for tank drives.</p>
           <p style={styles.body}>
-            Treadline is our open-source path follower for FTC robots that can't strafe. It ran all of the
+            Blu Pathing is our open-source path follower for FTC robots that can't strafe. It ran all of the
             autonomous pathing on our 2025-26 DECODE robot, a triple-shooter tank drive that weighed over
             45 lb. We're sharing it so other tank-drive teams don't have to start from scratch.
           </p>

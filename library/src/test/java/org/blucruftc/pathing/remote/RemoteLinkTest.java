@@ -33,7 +33,7 @@ public class RemoteLinkTest {
         assertEquals(RemoteLink.NEVER, link.getAgeMs());
         assertFalse(link.isActive());
 
-        link.publish(new RemoteState("Treadline Tuning"));
+        link.publish(new RemoteState("Blu Pathing Tuning"));
         clock.ms += 12;
         assertEquals(12, link.getAgeMs());
         assertTrue(link.isActive());
@@ -42,7 +42,7 @@ public class RemoteLinkTest {
         clock.ms += 1;
         assertFalse(link.isActive());
 
-        link.publish(new RemoteState("Treadline Tuning"));
+        link.publish(new RemoteState("Blu Pathing Tuning"));
         assertEquals(0, link.getAgeMs());
         assertTrue(link.isActive());
     }

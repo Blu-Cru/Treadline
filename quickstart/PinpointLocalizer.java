@@ -11,7 +11,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
 
 /**
- * goBILDA Pinpoint odometry computer as a Treadline {@link Localizer}: inches, radians, field
+ * goBILDA Pinpoint odometry computer as a Blu Pathing {@link Localizer}: inches, radians, field
  * frame. Uses the driver that ships with the FTC SDK (10.2 and newer).
  */
 public class PinpointLocalizer implements Localizer {

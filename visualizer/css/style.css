@@ -1,4 +1,4 @@
-/* Treadline visualizer. Colours are Blu Cru's own (navy, blue, gold); see DESIGN.md.
+/* Blu Pathing visualizer. Colours are Blu Cru's own (navy, blue, gold); see DESIGN.md.
    No web fonts and no network requests: the stack falls back to the system UI font.
    Sizes: text 14px (never under 12px), controls 36px tall (never under 34px), list rows 36px, panels padded 16px.
    Inside a panel things are set apart by space, not by rules or boxes: only the panels have an outline. */

@@ -45,14 +45,14 @@ tasks.register('generateGolden', JavaExec) {
 }
 
 // A desktop fake robot for testing the browser connection with no hardware (SPEC.md section 8.1):
-// the robot's JSON API and the visualizer on http://127.0.0.1:8080/treadline/, driven by the simulator.
+// the robot's JSON API and the visualizer on http://127.0.0.1:8080/blupathing/, driven by the simulator.
 //   ./gradlew devRobot                  real time, port 8080
 //   ./gradlew devRobot -Pport=8090      another port
 //   ./gradlew devRobot -Pspeed=10       simulated time runs 10x faster
 // It lives in the test sources, so it is not part of the published jar.
 tasks.register('devRobot', JavaExec) {
     group = 'application'
-    description = 'Runs a simulated robot with the browser connection on http://127.0.0.1:8080/treadline/'
+    description = 'Runs a simulated robot with the browser connection on http://127.0.0.1:8080/blupathing/'
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'org.blucruftc.pathing.devrobot.DevRobot'
     args((findProperty('port') ?: '8080').toString(),
@@ -64,10 +64,10 @@ tasks.register('devRobot', JavaExec) {
 publishing {
     publications {
         maven(MavenPublication) {
-            artifactId = System.getenv('ARTIFACT') ?: 'Treadline'
+            artifactId = System.getenv('ARTIFACT') ?: 'BluPathing'
             from components.java
             pom {
-                name = 'Treadline pathing'
+                name = 'Blu Pathing pathing'
                 description = 'Pure pursuit path follower for FTC tank / differential drives'
                 licenses {
                     license {

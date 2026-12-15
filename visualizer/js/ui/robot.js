@@ -1,6 +1,6 @@
 // Robot panel: connect to the robot over its Wi-Fi (SPEC 8), move files, watch it live and run
 // the tuning menu. Nothing is requested until the user presses Connect; the one exception is a
-// single `info` check when this page was itself served from the robot's /treadline/ folder.
+// single `info` check when this page was itself served from the robot's /blupathing/ folder.
 import { S, on, emit, mutate, loadDoc, setUi } from './store.js';
 import { h, clear, toast, theme, iconBtn, labelBtn, segmented, confirmDialog, fmtNum } from './dom.js';
 import { icon } from './icons.js';
@@ -235,7 +235,7 @@ export function createRobot(app) {
   }
 
   const idleNotice = () => notice('info', 'No OpMode is running.',
-    'Start “Treadline Tuning” on the Driver Station (INIT, then START). The Driver Station still starts and stops OpModes; this panel is its screen and buttons. Sending and fetching files works without it.');
+    'Start “Blu Pathing Tuning” on the Driver Station (INIT, then START). The Driver Station still starts and stops OpModes; this panel is its screen and buttons. Sending and fetching files works without it.');
 
   function renderLive(body) {
     if (!R.fresh) { body.append(h('div.sect', null, idleNotice())); return; }

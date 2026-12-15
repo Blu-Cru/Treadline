@@ -1,12 +1,12 @@
-# Treadline
+# Blu Pathing
 
-**[Website](https://blu-cru.github.io/Treadline/)** · **[Open the visualizer](https://blu-cru.github.io/Treadline/visualizer/)** · **[Get started](https://blu-cru.github.io/Treadline/site/docs/getting-started.html)** · **[How pure pursuit works](https://blu-cru.github.io/Treadline/site/docs/how-it-works.html)**
+**[Website](https://blu-cru.github.io/BluPathing/)** · **[Open the visualizer](https://blu-cru.github.io/BluPathing/visualizer/)** · **[Get started](https://blu-cru.github.io/BluPathing/site/docs/getting-started.html)** · **[How pure pursuit works](https://blu-cru.github.io/BluPathing/site/docs/how-it-works.html)**
 
-**Pure pursuit path following for tank drives in FTC.** No strafing required: Treadline drives
+**Pure pursuit path following for tank drives in FTC.** No strafing required: Blu Pathing drives
 forward or in reverse, choosing automatically, and ships with a browser visualizer that
 simulates the real controller, so the path you draw is the path your robot drives.
 
-Built by FTC team **#6417 Blu Cru** ([blucruftc.org](https://www.blucruftc.org)). Treadline ran all of
+Built by FTC team **#6417 Blu Cru** ([blucruftc.org](https://www.blucruftc.org)). Blu Pathing ran all of
 the autonomous pathing on our 2025-26 DECODE robot, a triple-shooter tank drive that weighed
 over 45 lb. We're open-sourcing it so other tank-drive teams don't have to start from scratch.
 
@@ -24,7 +24,7 @@ over 45 lb. We're open-sourcing it so other tank-drive teams don't have to start
 ## Why tank-specific?
 
 Followers made for mecanum drives assume the robot can move sideways. A tank can't, so
-Treadline is built around what a differential drive can actually do:
+Blu Pathing is built around what a differential drive can actually do:
 
 - **Heading follows the path.** There's no heading interpolation to configure: the robot faces
   along the path, or directly away from it when backing up.

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tuning | Treadline</title>
-<meta name="description" content="How to tune Treadline on a tank drive: direction test, localizer test, automatic characterization, the auto PD tuner and the path tuner.">
+<title>Tuning | Blu Pathing</title>
+<meta name="description" content="How to tune Blu Pathing on a tank drive: direction test, localizer test, automatic characterization, the auto PD tuner and the path tuner.">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,14 +22,14 @@
 <nav id="doc-side" class="doc-side" aria-label="Docs"></nav>
 <main id="main" class="doc-main">
 <h1>Tuning</h1>
-<p class="lede">All of the tuning lives in one OpMode, <strong>Treadline Tuning</strong>, and its menu is in the order you should do it. The first two items check that the robot is wired the way the software thinks it is. The next three drive the robot by themselves and work out the numbers. The last runs a real path.</p>
+<p class="lede">All of the tuning lives in one OpMode, <strong>Blu Pathing Tuning</strong>, and its menu is in the order you should do it. The first two items check that the robot is wired the way the software thinks it is. The next three drive the robot by themselves and work out the numbers. The last runs a real path.</p>
 
 <div class="note warn">
   <p><b>Before you start.</b> Use a charged battery, the field tiles you compete on, and the robot at competition weight. The automatic items drive the robot on their own and have no limits beyond the routine itself, so they don't know where your walls are. Give the robot the room each one asks for, and press <strong>STOP</strong> on the Driver Station to abort.</p>
 </div>
 
-<h2 id="opmode">The Treadline Tuning OpMode</h2>
-<p>It's a TeleOp OpMode in the group "Treadline". Select it, press INIT, keep the robot still, then press START. You get this menu on the Driver Station:</p>
+<h2 id="opmode">The Blu Pathing Tuning OpMode</h2>
+<p>It's a TeleOp OpMode in the group "Blu Pathing". Select it, press INIT, keep the robot still, then press START. You get this menu on the Driver Station:</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Menu item</th><th>What it's for</th><th>Saves</th></tr></thead>
 <tbody>
@@ -44,7 +44,7 @@
 <p>Both files are saved in <code>/sdcard/FIRST/blucru-pathing/</code> on the robot.</p>
 
 <h2 id="browser">From the browser</h2>
-<p>You can run this menu from a laptop instead of the gamepad. Start <strong>Treadline Tuning</strong> on the Driver Station as usual, because it still starts and stops the OpMode. Join the laptop to the robot's Wi-Fi, open the visualizer from the robot itself at <code>http://192.168.43.1:8080/treadline/</code>, press <strong>Robot</strong>, then <strong>Connect</strong>, and choose <strong>Tuning</strong>. The robot serves that copy once you have put the <code>visualizer</code> folder in <code>TeamCode/src/main/assets/treadline/</code>. A copy opened from an https website can't reach the robot, because browsers block it.</p>
+<p>You can run this menu from a laptop instead of the gamepad. Start <strong>Blu Pathing Tuning</strong> on the Driver Station as usual, because it still starts and stops the OpMode. Join the laptop to the robot's Wi-Fi, open the visualizer from the robot itself at <code>http://192.168.43.1:8080/blupathing/</code>, press <strong>Robot</strong>, then <strong>Connect</strong>, and choose <strong>Tuning</strong>. The robot serves that copy once you have put the <code>visualizer</code> folder in <code>TeamCode/src/main/assets/blupathing/</code>. A copy opened from an https website can't reach the robot, because browsers block it.</p>
 <ul>
   <li>The menu items are buttons. Under them is the same text the Driver Station shows, and the gamepad buttons that work right now, each labelled with what it does.</li>
   <li>When an item finishes and saves new numbers, the panel offers to pull <code>robot.json</code> or <code>follower.json</code> straight into the visualizer.</li>
@@ -147,7 +147,7 @@
 </div>
 
 <h3>Test paths</h3>
-<p>6417's tuner used four test paths, each good at showing a different problem. Treadline's tuning OpMode doesn't include them, but they take a minute to draw in the visualizer. Save each as a path file and run it with "Follow a path file".</p>
+<p>6417's tuner used four test paths, each good at showing a different problem. Blu Pathing's tuning OpMode doesn't include them, but they take a minute to draw in the visualizer. Save each as a path file and run it with "Follow a path file".</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Path</th><th>Points (inches, from the start)</th><th>What it shows</th></tr></thead>
 <tbody>
@@ -216,7 +216,7 @@
 </div>
 
 <footer id="site-footer">
-  <div class="wrap"><p>Treadline is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/Treadline">GitHub</a></p></div>
+  <div class="wrap"><p>Blu Pathing is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/BluPathing">GitHub</a></p></div>
 </footer>
 <script src="../assets/site.js"></script>
 </body>

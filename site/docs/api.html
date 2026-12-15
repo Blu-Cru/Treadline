@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>API reference | Treadline</title>
-<meta name="description" content="Reference for the Treadline Java API and every follower config key.">
+<title>API reference | Blu Pathing</title>
+<meta name="description" content="Reference for the Blu Pathing Java API and every follower config key.">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +22,7 @@
 <nav id="doc-side" class="doc-side" aria-label="Docs"></nav>
 <main id="main" class="doc-main">
 <h1>API reference</h1>
-<p class="lede">The public Java API of the Treadline library, and every config key. Everything is in the package <code>org.blucruftc.pathing</code>. Distances are inches. Builder methods and files use degrees; <code>Pose</code> and the localizer use radians.</p>
+<p class="lede">The public Java API of the Blu Pathing library, and every config key. Everything is in the package <code>org.blucruftc.pathing</code>. Distances are inches. Builder methods and files use degrees; <code>Pose</code> and the localizer use radians.</p>
 
 <pre data-lang="java"><code>import org.blucruftc.pathing.*;            // Follower, FollowerConfig, PathChain, PathBuilder, Point, Pose, Direction
 import org.blucruftc.pathing.hardware.*;   // TankDrive, Localizer</code></pre>
@@ -193,7 +193,7 @@ tuned.save(file);                                     // throws IOException</cod
 <p>In Java this is <code>RobotProfile</code>: public fields with the names above (plus <code>name</code>), and <code>defaults()</code>, <code>copy()</code>, <code>toJson()</code>, <code>static fromJson(String)</code>, <code>static load(File)</code> and <code>save(File)</code>.</p>
 
 <h2 id="tuning">Tuning classes</h2>
-<p>The automatic tuners live in <code>org.blucruftc.pathing.tuning</code>. Most teams use them through the <a href="tuning.html">Treadline Tuning OpMode</a> and never call them directly. They're written as state machines so the same code runs on the robot and in a simulator.</p>
+<p>The automatic tuners live in <code>org.blucruftc.pathing.tuning</code>. Most teams use them through the <a href="tuning.html">Blu Pathing Tuning OpMode</a> and never call them directly. They're written as state machines so the same code runs on the robot and in a simulator.</p>
 <pre data-lang="java"><code>public interface Tuner {
     TunerOutput update(long timeNanos, Pose pose, Velocity velocity);   // call once per loop
     boolean isDone();
@@ -249,14 +249,14 @@ if (log != null) log.close();</code></pre>
 
 <div class="doc-next">
   <a class="btn" href="how-it-works.html">Back: How it works</a>
-  <a class="btn" href="https://github.com/Blu-Cru/Treadline" rel="noopener">Source on GitHub</a>
+  <a class="btn" href="https://github.com/Blu-Cru/BluPathing" rel="noopener">Source on GitHub</a>
 </div>
 
 </main>
 </div>
 
 <footer id="site-footer">
-  <div class="wrap"><p>Treadline is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/Treadline">GitHub</a></p></div>
+  <div class="wrap"><p>Blu Pathing is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/BluPathing">GitHub</a></p></div>
 </footer>
 <script src="../assets/site.js"></script>
 </body>

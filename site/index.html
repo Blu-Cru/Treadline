@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Treadline: pure pursuit for tank drives in FTC</title>
-<meta name="description" content="Treadline is an open-source pure pursuit path follower for tank and six-wheel drives in FTC, with a browser visualizer, automatic tuning and runtime path files. From FTC team 6417 Blu Cru.">
+<title>Blu Pathing: pure pursuit for tank drives in FTC</title>
+<meta name="description" content="Blu Pathing is an open-source pure pursuit path follower for tank and six-wheel drives in FTC, with a browser visualizer, automatic tuning and runtime path files. From FTC team 6417 Blu Cru.">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=2">
 </head>
 <body data-root="" data-page="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -29,6 +29,10 @@
   <a class="btn" href="docs/getting-started.html">Get started</a>
 </div>
 
+<div class="h-row" style="display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px">
+  <h2 id="watch" style="margin:0">Watch it run</h2>
+  <span class="h-note">We're the robot in the top left.</span>
+</div>
 <figure>
   <div class="video">
     <iframe src="https://www.youtube-nocookie.com/embed/nxkgpJDhrgo?start=44&amp;end=80&amp;rel=0" title="6417's close-side autonomous at the 2026 FTC World Championship, seen from above" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
@@ -54,13 +58,13 @@
 
 <h2 id="about">Where it comes from</h2>
 <p>During DECODE, we chose a six-wheel tank drivetrain. When we looked for open-source pathing for it, we couldn't find a good option. The only one we found was Road Runner's tank drive class, which is trajectory based and sluggish. So we wrote our own.</p>
-<p>Treadline is that follower. It ran all of the autonomous pathing on <a href="https://www.blucruftc.org" rel="noopener">FTC #6417 Blu Cru</a>'s 2025-26 robot, a six-wheel tank with a triple shooter that weighed over 45 lb. It's free and MIT licensed.</p>
+<p>Blu Pathing is that follower. It ran all of the autonomous pathing on <a href="https://www.blucruftc.org" rel="noopener">FTC #6417 Blu Cru</a>'s 2025-26 robot, a six-wheel tank with a triple shooter that weighed over 45 lb. It's free and MIT licensed.</p>
 
 <div class="note">
   <p>New to pure pursuit? <a href="docs/how-it-works.html">See how it works</a>, with diagrams you can drag.</p>
 </div>
 <div class="note warn">
-  <p>Driving mecanum? Use <a href="https://pedropathing.com" rel="noopener">Pedro Pathing</a>. Treadline is for drives that can't strafe.</p>
+  <p>Driving mecanum? Use <a href="https://pedropathing.com" rel="noopener">Pedro Pathing</a>. Blu Pathing is for drives that can't strafe.</p>
 </div>
 
 <div class="doc-next">
@@ -71,7 +75,7 @@
 </div>
 
 <footer id="site-footer">
-  <div class="wrap"><p>Treadline is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/Treadline">GitHub</a></p></div>
+  <div class="wrap"><p>Blu Pathing is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/BluPathing">GitHub</a></p></div>
 </footer>
 <script src="assets/site.js"></script>
 </body>

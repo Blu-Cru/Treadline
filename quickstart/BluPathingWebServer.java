@@ -22,26 +22,26 @@ import java.util.Map;
 import fi.iki.elonen.NanoHTTPD;
 
 /**
- * Treadline in the browser: adds {@code /treadline/} to the robot's built-in web server (the one
+ * Blu Pathing in the browser: adds {@code /blupathing/} to the robot's built-in web server (the one
  * on port 8080 that serves "Manage" and OnBot Java), so a laptop on the robot's Wi-Fi can open
- * {@code http://192.168.43.1:8080/treadline/}.
+ * {@code http://192.168.43.1:8080/blupathing/}.
  *
  * <p>Nothing calls this class from your code. The FTC SDK finds the {@link WebHandlerRegistrar}
  * method below when the Robot Controller app starts and calls it once. From then on:
  * <ul>
- *   <li>{@code /treadline/api/...} is the JSON API (send paths, fetch robot.json, follower.json
- *       and logs, and mirror the "Treadline Tuning" OpMode's screen and buttons). File transfer
+ *   <li>{@code /blupathing/api/...} is the JSON API (send paths, fetch robot.json, follower.json
+ *       and logs, and mirror the "Blu Pathing Tuning" OpMode's screen and buttons). File transfer
  *       works whether or not an OpMode is running.</li>
- *   <li>{@code /treadline/} serves the visualizer, if you copied the {@code visualizer/} folder
- *       to {@code TeamCode/src/main/assets/treadline/}.</li>
+ *   <li>{@code /blupathing/} serves the visualizer, if you copied the {@code visualizer/} folder
+ *       to {@code TeamCode/src/main/assets/blupathing/}.</li>
  * </ul>
  */
-public final class TreadlineWebServer {
-    private static final String TAG = "Treadline";
+public final class BluPathingWebServer {
+    private static final String TAG = "Blu Pathing";
     /** URL prefix on the robot's web server. */
-    private static final String URL_ROOT = "/treadline";
+    private static final String URL_ROOT = "/blupathing";
     /** Folder inside {@code TeamCode/src/main/assets/} holding the visualizer. */
-    private static final String ASSET_ROOT = "treadline";
+    private static final String ASSET_ROOT = "blupathing";
     /** The web server matches whole paths, so each endpoint is registered by name. */
     private static final String[] API_ENDPOINTS = {"info", "files", "file", "delete", "state", "command"};
     /** Larger uploads than this are refused (a path file is a few kilobytes). */
@@ -69,7 +69,7 @@ public final class TreadlineWebServer {
         CONTENT_TYPES.put("woff2", "font/woff2");
     }
 
-    private TreadlineWebServer() {
+    private BluPathingWebServer() {
     }
 
     /** Called by the FTC SDK when the Robot Controller app has created its web server. */
@@ -84,7 +84,7 @@ public final class TreadlineWebServer {
             manager.register(RemoteApi.BASE_PATH + endpoint, api);
         }
 
-        // The visualizer: one handler per file found under assets/treadline/.
+        // The visualizer: one handler per file found under assets/blupathing/.
         AssetManager assets = context.getAssets();
         int files = registerAssets(manager, assets, ASSET_ROOT);
         WebHandler index = assetExists(assets, ASSET_ROOT + "/index.html")
@@ -102,7 +102,7 @@ public final class TreadlineWebServer {
                 return r;
             }
         });
-        RobotLog.ii(TAG, "Treadline web handlers registered at %s/ (%d visualizer files)", URL_ROOT, files);
+        RobotLog.ii(TAG, "Blu Pathing web handlers registered at %s/ (%d visualizer files)", URL_ROOT, files);
     }
 
     // ---------------------------------------------------------------- the API
@@ -249,10 +249,10 @@ public final class TreadlineWebServer {
             @Override
             public NanoHTTPD.Response getResponse(NanoHTTPD.IHTTPSession session) {
                 return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.OK, "text/plain; charset=utf-8",
-                        "Treadline is running on this robot, but the visualizer's files are not in the app.\n\n"
-                                + "Copy the visualizer/ folder from the Treadline repository to\n"
-                                + "TeamCode/src/main/assets/treadline/ (so that index.html is at\n"
-                                + "TeamCode/src/main/assets/treadline/index.html), then build and install the app again.\n\n"
+                        "Blu Pathing is running on this robot, but the visualizer's files are not in the app.\n\n"
+                                + "Copy the visualizer/ folder from the Blu Pathing repository to\n"
+                                + "TeamCode/src/main/assets/blupathing/ (so that index.html is at\n"
+                                + "TeamCode/src/main/assets/blupathing/index.html), then build and install the app again.\n\n"
                                 + "Until then you can open the visualizer on your laptop and connect it to this robot's\n"
                                 + "address: sending paths and the tuning screen work without the files on the robot.\n");
             }

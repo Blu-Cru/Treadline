@@ -1,4 +1,4 @@
-/* Treadline project site. One stylesheet for every page.
+/* Blu Pathing project site. One stylesheet for every page.
    Laid out like a GitBook docs space (sticky header, filled sidebar, "On this page" column,
    hint boxes, prev/next cards), in Blu Cru's own colours (navy, blue, gold). See DESIGN.md. */
 :root {
@@ -161,6 +161,10 @@ h2:hover > .anchor, h3:hover > .anchor, .anchor:focus { opacity: 1; }
 @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } }
 .video { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* a heading with a short note beside it */
+.h-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 2.2em 0 0.75em; }
+.h-row h2 { margin: 0; }
+.h-note { font-size: 0.95rem; color: var(--text-2); }
 figure { margin: 0 0 1.6em; }
 figcaption { font-size: 0.88rem; line-height: 1.5; color: var(--text-2); margin-top: 8px; text-align: center; }
 

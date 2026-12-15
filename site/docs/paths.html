@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paths | Treadline</title>
-<meta name="description" content="Drawing paths in the Treadline visualizer, the path file format, the PathBuilder API, events, markers and alliance mirroring.">
+<title>Paths | Blu Pathing</title>
+<meta name="description" content="Drawing paths in the Blu Pathing visualizer, the path file format, the PathBuilder API, events, markers and alliance mirroring.">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +22,7 @@
 <nav id="doc-side" class="doc-side" aria-label="Docs"></nav>
 <main id="main" class="doc-main">
 <h1>Paths</h1>
-<p class="lede">A Treadline autonomous is a <strong>path chain</strong>: a list of segments the robot runs in order. You can draw one in the visualizer or write it in Java, and the two are interchangeable.</p>
+<p class="lede">A Blu Pathing autonomous is a <strong>path chain</strong>: a list of segments the robot runs in order. You can draw one in the visualizer or write it in Java, and the two are interchangeable.</p>
 
 <h2 id="workflow">The visualizer workflow</h2>
 <p>The <a href="../../visualizer/index.html">visualizer</a> draws paths on the field and runs them through the same controller the robot uses, against a model of your robot. It runs entirely in your browser and makes no network requests, unless you press Connect to talk to your own robot.</p>
@@ -96,7 +96,7 @@ PathChain toSpike = new PathBuilder().follow(CommonPoints.preload, CommonPoints.
 <div class="table-wrap"><table>
 <thead><tr><th>Tab</th><th>What you get</th></tr></thead>
 <tbody>
-<tr><td>Whole chain: Treadline</td><td>One <code>PathBuilder</code> chain with every step, ready to paste into an OpMode.</td></tr>
+<tr><td>Whole chain: Blu Pathing</td><td>One <code>PathBuilder</code> chain with every step, ready to paste into an OpMode.</td></tr>
 <tr><td>Whole chain: 6417 builder</td><td>The same for 6417's existing Decode robot code. Markers and maxPower have no equivalent there and become comments. A "Mapped mode" checkbox writes the path for blue and lets that code mirror it.</td></tr>
 <tr><td>Path file (.path.json)</td><td>The path file, which belongs in <code>/sdcard/FIRST/blucru-pathing/paths/</code> on the robot.</td></tr>
 </tbody></table></div>
@@ -106,7 +106,7 @@ PathChain toSpike = new PathBuilder().follow(CommonPoints.preload, CommonPoints.
 <p>You don't have to copy the file by hand. Join the laptop to the robot's Wi-Fi, open <strong>Robot</strong> in the top bar and press <strong>Connect</strong>. The address is <code>http://192.168.43.1:8080</code> for a Control Hub. <strong>Send this path to the robot</strong> saves the path as <code>paths/&lt;name&gt;.path.json</code>, ready for "Follow a path file" in the tuning OpMode or for <code>PathChain.load</code>.</p>
 <p>The same panel lists the paths and logs already on the robot, fetches <code>robot.json</code> and <code>follower.json</code>, draws the real robot on the field in green while an OpMode is running, and runs the <a href="tuning.html#browser">tuning menu</a>. The dot next to Robot shows the connection: blue when connected, green when an OpMode is live.</p>
 <div class="note">
-  <p><b>Use an http copy of the visualizer for this.</b> Browsers don't let a page loaded over https talk to the robot, which only speaks http. Run the visualizer from your own computer as above, or open the copy the robot serves at <code>http://192.168.43.1:8080/treadline/</code>.</p>
+  <p><b>Use an http copy of the visualizer for this.</b> Browsers don't let a page loaded over https talk to the robot, which only speaks http. Run the visualizer from your own computer as above, or open the copy the robot serves at <code>http://192.168.43.1:8080/blupathing/</code>.</p>
 </div>
 
 <h3>8. Bring existing work in</h3>
@@ -175,7 +175,7 @@ chain.on("shoot", () -&gt; shooter.fire());
 chain.when("shooterReady", () -&gt; shooter.atSpeed());     // a waitUntil condition in the file
 
 follower.follow(chain);</code></pre>
-<p>To try a file before writing any code, use "Follow a path file" in the <a href="tuning.html#follow-file">Treadline Tuning OpMode</a>.</p>
+<p>To try a file before writing any code, use "Follow a path file" in the <a href="tuning.html#follow-file">Blu Pathing Tuning OpMode</a>.</p>
 <p>The file only stores <em>names</em> for events and conditions. Your code decides what they do. That's what lets you move a path around without touching the robot code.</p>
 
 <h2 id="segments">Segment types</h2>
@@ -198,7 +198,7 @@ follower.follow(chain);</code></pre>
 </ul>
 
 <h2 id="builder">Writing paths in Java: PathBuilder</h2>
-<p>This is the same thing the visualizer's "Whole chain: Treadline" export produces. Headings are in degrees and times in milliseconds. (<code>shooter</code>, <code>intake</code> and <code>claw</code> in these samples stand for your own mechanism classes.)</p>
+<p>This is the same thing the visualizer's "Whole chain: Blu Pathing" export produces. Headings are in degrees and times in milliseconds. (<code>shooter</code>, <code>intake</code> and <code>claw</code> in these samples stand for your own mechanism classes.)</p>
 <pre data-lang="java"><code>import org.blucruftc.pathing.*;
 
 PathChain chain = new PathBuilder()
@@ -323,7 +323,7 @@ follower.follow(isRed ? red : blue);</code></pre>
 </div>
 
 <footer id="site-footer">
-  <div class="wrap"><p>Treadline is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/Treadline">GitHub</a></p></div>
+  <div class="wrap"><p>Blu Pathing is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/BluPathing">GitHub</a></p></div>
 </footer>
 <script src="../assets/site.js"></script>
 </body>

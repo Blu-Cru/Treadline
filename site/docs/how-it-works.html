@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How pure pursuit works on a tank drive | Treadline</title>
+<title>How pure pursuit works on a tank drive | Blu Pathing</title>
 <meta name="description" content="An interactive explanation of pure pursuit for tank drive robots: lookahead circle, goal point, cross-track error, tangent blending, cosine speed scaling and automatic reverse.">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -146,7 +146,7 @@ target heading = w * (angle to goal) + (1 - w) * (direction of the last segment)
 <p>The blend above is a weighted average of two angles, and 6417's competition code did it with plain arithmetic on degrees. That works almost everywhere. It breaks in one spot: where angles wrap around from 180° to -180°.</p>
 <p>Say the path ends heading straight along -x, which is 180°. The robot is a hair to one side, so the angle to the goal comes out of the math as -179°. Those two directions are only 1° apart. But average the numbers 180 and -179 and you get about 0°, which points the exact opposite way. In the last few inches of a path like that, the robot was being told to spin around.</p>
 <p>It's the same trap as averaging 11:58 pm and 12:02 am and getting noon.</p>
-<p>We never noticed in competition because it only happens on paths that end facing almost exactly along -x. Writing the algorithm down for other teams, and testing it in a simulator from every direction, is what exposed it. Treadline now measures the difference between the two angles the short way round before blending:</p>
+<p>We never noticed in competition because it only happens on paths that end facing almost exactly along -x. Writing the algorithm down for other teams, and testing it in a simulator from every direction, is what exposed it. Blu Pathing now measures the difference between the two angles the short way round before blending:</p>
 <div class="math">d = (direction of the last segment) - (angle to goal), wrapped into -180..180
 target heading = (angle to goal) + (1 - w) * d</div>
 <p>Away from the seam this gives exactly the same answer as the original formula. To see the bug, tick "Path heading along -x" in the diagram above, keep the robot just above the path near its end, and untick "Wrap fix". The green arrow swings around to point backwards. The config key is <code>tangentBlendWrapFix</code>, on by default; turning it off reproduces 6417's original behaviour exactly.</p>
@@ -194,7 +194,7 @@ target heading = (angle to goal) + (1 - w) * d</div>
 <p>You can also force a path segment to be forward only or reverse only. That's useful when the mechanism on one end of the robot has to arrive first.</p>
 
 <h2 id="together">All of it together</h2>
-<p>Here is the whole controller driving a simulated tank. The simulation is a simple model: each side of the drivetrain has a top speed, a bit of static friction, and takes a moment to speed up or coast down. It's the same model the Treadline visualizer uses, with the default robot.</p>
+<p>Here is the whole controller driving a simulated tank. The simulation is a simple model: each side of the drivetrain has a top speed, a bit of static friction, and takes a moment to speed up or coast down. It's the same model the Blu Pathing visualizer uses, with the default robot.</p>
 
 <figure class="demo" id="demo-sim">
   <canvas></canvas>
@@ -234,7 +234,7 @@ target heading = (angle to goal) + (1 - w) * d</div>
   <li>Draw your own paths on a full field in the <a href="../../visualizer/index.html">visualizer</a>.</li>
   <li>See every number on this page in the <a href="api.html#config">config table</a>, and how to tune them in the <a href="tuning.html">tuning guide</a>.</li>
   <li>Read the <a href="https://wiki.purduesigbots.com/software/control-algorithms/basic-pure-pursuit" rel="noopener">Purdue SIGBots guide</a> for another take on the basic algorithm.</li>
-  <li>Read the source on <a href="https://github.com/Blu-Cru/Treadline" rel="noopener">GitHub</a>. The controller is short, and <code>SPEC.md</code> lists the whole algorithm in pseudocode.</li>
+  <li>Read the source on <a href="https://github.com/Blu-Cru/BluPathing" rel="noopener">GitHub</a>. The controller is short, and <code>SPEC.md</code> lists the whole algorithm in pseudocode.</li>
 </ul>
 
 <div class="doc-next">
@@ -246,7 +246,7 @@ target heading = (angle to goal) + (1 - w) * d</div>
 </div>
 
 <footer id="site-footer">
-  <div class="wrap"><p>Treadline is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/Treadline">GitHub</a></p></div>
+  <div class="wrap"><p>Blu Pathing is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/BluPathing">GitHub</a></p></div>
 </footer>
 <script src="../assets/site.js"></script>
 <script src="../assets/pursuit-demo.js"></script>

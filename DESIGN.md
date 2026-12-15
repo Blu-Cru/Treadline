@@ -1,6 +1,6 @@
-# Treadline design guide
+# Blu Pathing design guide
 
-Treadline is a Blu Cru project, so it wears Blu Cru's colours: navy, blue and gold, the same
+Blu Pathing is a Blu Cru project, so it wears Blu Cru's colours: navy, blue and gold, the same
 values blucruftc.org uses. The site and the visualizer share them.
 
 ## Colour
@@ -87,7 +87,7 @@ Settings.
 - The visualizer is for drawing paths, not for sequencing an autonomous. "Add step" offers
   Path and Turn. Waits, events and markers stay behind the "Sequencing steps" switch in
   Settings, off by default, because teams sequence their subsystems in their own code.
-- Icons are small line icons drawn for Treadline in `visualizer/js/ui/icons.js`: a 24 unit
+- Icons are small line icons drawn for Blu Pathing in `visualizer/js/ui/icons.js`: a 24 unit
   grid, 1.75 stroke, round ends, the current text colour. No icon library and no emoji. Every
   icon-only button has a tooltip and an accessible name. Buttons that matter keep a word next
   to the icon: File, Export, Robot, Add step, Add point, Charts.
@@ -131,4 +131,4 @@ Settings.
 ## Words
 
 - Say "mecanum", not "holonomic".
-- Treadline is described on its own terms. Don't say it copies or is modelled on another library.
+- Blu Pathing is described on its own terms. Don't say it copies or is modelled on another library.

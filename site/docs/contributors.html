@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contributors | Blu Pathing</title>
+<meta name="description" content="Who built Blu Pathing, who to thank, and how to contribute.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../" data-page="contributors">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site-header"></header>
+<noscript>
+  <p class="wrap"><a href="../index.html">Home</a> | <a href="getting-started.html">Get started</a> | <a href="tuning.html">Tuning</a> | <a href="paths.html">Paths</a> | <a href="how-it-works.html">How it works</a> | <a href="api.html">API</a> | <a href="../../visualizer/index.html">Visualizer</a></p>
+</noscript>
+
+<div class="wrap doc">
+<nav id="doc-side" class="doc-side" aria-label="Docs"></nav>
+<main id="main" class="doc-main">
+<h1>Contributors</h1>
+<p class="lede">Blu Pathing is built by students on <a href="https://www.blucruftc.org" rel="noopener">FTC team #6417 Blu Cru</a>.</p>
+
+<h2 id="leads">Blu Pathing leads</h2>
+<ul>
+  <li>Deven Balaji (initial pure pursuit, ported from Python to Java, site design) - <a href="https://www.blucruftc.org" rel="noopener">FTC 6417</a></li>
+  <li>Michael Dong (tuning, cross-track correction and other follower features, site design, open-source release) - <a href="https://www.blucruftc.org" rel="noopener">FTC 6417</a></li>
+</ul>
+
+<h2 id="contributors">Contributors</h2>
+<ul>
+  <li>Everyone on Blu Cru who wrote, drove, tuned and broke the DECODE autonomous routines this was built for. The <a href="https://github.com/Blu-Cru/Decode" rel="noopener">Decode repository</a> has the full history.</li>
+</ul>
+
+<h2 id="thanks">Special thanks</h2>
+<ul>
+  <li>The <a href="https://wiki.purduesigbots.com/software/control-algorithms/basic-pure-pursuit" rel="noopener">Purdue SIGBots pure pursuit guide</a>, where our controller started.</li>
+</ul>
+
+<h2 id="contribute">How to contribute</h2>
+<p>Blu Pathing is MIT licensed, and help is welcome. The most useful things right now:</p>
+<ul>
+  <li><strong>Run it on your robot.</strong> It has been proven on one tank drive. Tell us what happened on yours, including the gains the tuner found.</li>
+  <li><strong>Report a problem.</strong> Open an issue on <a href="https://github.com/Blu-Cru/BluPathing/issues" rel="noopener">GitHub</a> with the path file and, if you have one, the follower's log.</li>
+  <li><strong>Send a fix.</strong> Pull requests are welcome. Run the tests first: <code>./gradlew build</code> in <code>library/</code> and <code>sh visualizer/test/run.sh</code>.</li>
+</ul>
+<p>The algorithm and the file formats are written down in <code>SPEC.md</code>. The library and the visualizer both follow it, so a change to one usually means a change to the other.</p>
+
+<h2 id="contact">Contact</h2>
+<ul>
+  <li><a href="https://www.blucruftc.org" rel="noopener">blucruftc.org</a></li>
+  <li><a href="https://github.com/Blu-Cru/BluPathing" rel="noopener">GitHub</a></li>
+</ul>
+
+<div class="doc-next"></div>
+
+</main>
+</div>
+
+<footer id="site-footer">
+  <div class="wrap"><p>Blu Pathing is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/BluPathing">GitHub</a></p></div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

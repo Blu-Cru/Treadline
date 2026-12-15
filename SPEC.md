@@ -1,9 +1,9 @@
-# Treadline — shared specification
+# Blu Pathing — shared specification
 
 This file is the contract between the parts of the project. The Java library, the browser
 visualizer and the docs site are built separately. They must agree on everything below.
 
-> **Name.** The brand is "Treadline". Use it in user-facing text only. Code identifiers,
+> **Name.** The brand is "Blu Pathing". Use it in user-facing text only. Code identifiers,
 > package names, file formats and on-robot folders use the neutral names below.
 
 ## 1. What this is
@@ -21,7 +21,7 @@ over, while being cleaned up and hardware-independent.
 ## 2. Repository layout and ownership
 
 ```
-Treadline/
+BluPathing/
   SPEC.md                this file
   README.md, LICENSE     (MIT)
   library/               Java library. Gradle `java-library`, Java 8 language level, ZERO runtime deps.
@@ -372,18 +372,18 @@ still starts and stops the OpMode.
 
 ### 8.1 Where it lives
 
-- Robot: the FTC SDK's built-in web server (port 8080), under `/treadline/`. On a Control Hub
-  that is `http://192.168.43.1:8080/treadline/`. The visualizer's files are served from the app's
-  assets folder `treadline/` (teams copy `visualizer/` to `TeamCode/src/main/assets/treadline/`).
+- Robot: the FTC SDK's built-in web server (port 8080), under `/blupathing/`. On a Control Hub
+  that is `http://192.168.43.1:8080/blupathing/`. The visualizer's files are served from the app's
+  assets folder `blupathing/` (teams copy `visualizer/` to `TeamCode/src/main/assets/blupathing/`).
 - Dev robot: `./gradlew devRobot` in `library/` runs the same API on `http://127.0.0.1:8080`
-  against the simulator, serves `../visualizer` at `/treadline/`, and keeps its files in
+  against the simulator, serves `../visualizer` at `/blupathing/`, and keeps its files in
   `library/build/dev-robot/`. It is how the feature is tested without hardware.
-- The visualizer talks to its own origin when it was loaded from `/treadline/`, otherwise to an
+- The visualizer talks to its own origin when it was loaded from `/blupathing/`, otherwise to an
   address the user types (default `http://192.168.43.1:8080`).
 
 ### 8.2 Conventions
 
-- Base path `/treadline/api/`. Responses are JSON (`application/json; charset=utf-8`) unless
+- Base path `/blupathing/api/`. Responses are JSON (`application/json; charset=utf-8`) unless
   noted, and every response carries `Access-Control-Allow-Origin: *`.
 - POST bodies are sent with `Content-Type: text/plain` (so browsers send no CORS preflight).
   The server reads the raw body whatever the content type.
@@ -396,22 +396,22 @@ still starts and stops the OpMode.
 
 | method and path | does |
 |---|---|
-| `GET info` | `{"format":"blucru-remote","version":1,"name":"Treadline","dev":false}` (`dev` true on the dev robot) |
+| `GET info` | `{"format":"blucru-remote","version":1,"name":"Blu Pathing","dev":false}` (`dev` true on the dev robot) |
 | `GET files` | `{"paths":[{"name":"close_blue.path.json","size":1234,"modified":1700000000000}],"logs":[...same shape...],"robot":true,"follower":false}`, newest first |
 | `GET file?name=<rel>` | the file's text as `text/plain; charset=utf-8`; 404 if missing |
 | `POST file?name=<rel>` | writes the body. Allowed for `robot.json`, `follower.json`, `paths/*.path.json`. The body must parse as JSON and have the matching `format` (6.1-6.3), else 400. Returns `{"ok":true,"name":"...","size":n}` |
 | `POST delete?name=<rel>` | deletes a `paths/` or `logs/` file. `{"ok":true}` |
 | `GET state?trace=<n>` | live snapshot, below |
-| `POST command` | body `{"cmd":"button","name":"a"}` (`a`, `b`, `x`, `y`, `up`, `down`) or `{"cmd":"select","index":2}`. Queued for the running OpMode. `{"ok":true}`, or 409 with an error if no Treadline OpMode has published state in the last 1000 ms |
+| `POST command` | body `{"cmd":"button","name":"a"}` (`a`, `b`, `x`, `y`, `up`, `down`) or `{"cmd":"select","index":2}`. Queued for the running OpMode. `{"ok":true}`, or 409 with an error if no Blu Pathing OpMode has published state in the last 1000 ms |
 
 ### 8.4 State snapshot
 
 ```json
 {
   "ageMs": 12,
-  "opMode": "Treadline Tuning",
+  "opMode": "Blu Pathing Tuning",
   "screen": "menu",
-  "title": "Treadline Tuning",
+  "title": "Blu Pathing Tuning",
   "menu": ["Motor directions", "Localizer", "Characterize robot (automatic)"],
   "selected": 2,
   "lines": ["text exactly as the Driver Station shows it"],
@@ -439,5 +439,5 @@ still starts and stops the OpMode.
 - `screen` is `"menu"` only for the top-level menu, and `select` only acts there. Briefing
   screens and the path-file chooser are `"running"` (the chooser lists files in `lines` and is
   driven with up / down / a). `path` is all of the chain's path segments joined into one polyline.
-- Dev robot only: `POST /treadline/dev/stop` and `POST /treadline/dev/start` stand in for the
+- Dev robot only: `POST /blupathing/dev/stop` and `POST /blupathing/dev/start` stand in for the
   Driver Station's stop and start, so the idle state can be tested.

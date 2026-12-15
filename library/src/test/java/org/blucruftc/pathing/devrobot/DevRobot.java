@@ -24,7 +24,7 @@ import java.net.BindException;
 import java.util.Arrays;
 
 /**
- * The dev robot: a desktop stand-in for a real robot running the "Treadline Tuning" OpMode, for
+ * The dev robot: a desktop stand-in for a real robot running the "Blu Pathing Tuning" OpMode, for
  * testing the browser connection with no hardware (spec section 8.1). Start it with
  * {@code ./gradlew devRobot} in {@code library/}.
  *
@@ -34,7 +34,7 @@ import java.util.Arrays;
  * of that OpMode with the hardware swapped for the simulator; keep the two in step.
  */
 public final class DevRobot {
-    private static final String OP_MODE = "Treadline Tuning";
+    private static final String OP_MODE = "Blu Pathing Tuning";
     private static final String[] MENU = {
             "Motor directions",
             "Localizer",
@@ -66,7 +66,7 @@ public final class DevRobot {
     private final double speed;
     private long nextTickNanos;
 
-    // ---- stands in for the Driver Station's START and STOP (see DevServer's /treadline/dev/)
+    // ---- stands in for the Driver Station's START and STOP (see DevServer's /blupathing/dev/)
     private volatile boolean active = true;
 
     // ---- browser connection
@@ -263,7 +263,7 @@ public final class DevRobot {
                 selected = remoteSelect;
                 a = true;
             }
-            line("Treadline Tuning  (dpad: choose, A: open, B: back)");
+            line("Blu Pathing Tuning  (dpad: choose, A: open, B: back)");
             line();
             for (int i = 0; i < MENU.length; i++) {
                 line((i == selected ? "> " : "   ") + (i + 1) + ". " + MENU[i]);
@@ -432,7 +432,7 @@ public final class DevRobot {
                 String.format("tauCoast  %.3f s", profile.tauCoast),
                 String.valueOf(profile.measured.get("notes")),
                 saved,
-                "Import robot.json into the Treadline visualizer.");
+                "Import robot.json into the Blu Pathing visualizer.");
     }
 
     // ---------------------------------------------------------------- 4 + 5. auto tuner
@@ -532,7 +532,7 @@ public final class DevRobot {
         if (count == 0) {
             shown.title = title;
             showResult("No *.path.json files in " + pathsDir,
-                    "Send a path to the robot from the Treadline visualizer,",
+                    "Send a path to the robot from the Blu Pathing visualizer,",
                     "or copy one into that folder.");
             return;
         }
@@ -581,7 +581,7 @@ public final class DevRobot {
             try {
                 String base = file.getName().replace(".path.json", "");
                 File logFile = FollowerLogger.timestampedFile(logsDir, base);
-                logger = FollowerLogger.toFile(logFile, "Treadline follower log", "path: " + file.getName() + (mirror ? " (mirrored)" : ""),
+                logger = FollowerLogger.toFile(logFile, "Blu Pathing follower log", "path: " + file.getName() + (mirror ? " (mirrored)" : ""),
                         String.format("battery: %.2f V", batteryVoltage()));
                 follower.setLogger(logger);
                 logName = logFile.getName();
@@ -620,7 +620,7 @@ public final class DevRobot {
                 String.format("Time %.2f s", seconds),
                 String.format("End pose  x %.1f  y %.1f  heading %.1f deg", end.x, end.y, end.getHeadingDegrees()),
                 "Log: " + logName,
-                log ? "Open the log in the Treadline visualizer to replay it." : "");
+                log ? "Open the log in the Blu Pathing visualizer to replay it." : "");
         shown.path = null;
     }
 
@@ -652,14 +652,14 @@ public final class DevRobot {
         server.start();
 
         System.out.println();
-        System.out.println("Treadline dev robot is running (simulated robot" + (speed == 1 ? ", real time" : ", " + speed + "x speed") + ").");
-        System.out.println("  Open        http://127.0.0.1:" + port + "/treadline/");
+        System.out.println("Blu Pathing dev robot is running (simulated robot" + (speed == 1 ? ", real time" : ", " + speed + "x speed") + ").");
+        System.out.println("  Open        http://127.0.0.1:" + port + "/blupathing/");
         System.out.println("  API         http://127.0.0.1:" + port + RemoteApi.BASE_PATH + "info");
         System.out.println("  Files in    " + dir);
         System.out.println("  Visualizer  " + visualizer + (new File(visualizer, "index.html").isFile() ? "" : "  (index.html NOT FOUND)"));
-        System.out.println("  The \"Treadline Tuning\" OpMode is started. To act as the Driver Station:");
-        System.out.println("    curl -X POST http://127.0.0.1:" + port + "/treadline/dev/stop     (STOP: the API then reports idle)");
-        System.out.println("    curl -X POST http://127.0.0.1:" + port + "/treadline/dev/start    (INIT + START)");
+        System.out.println("  The \"Blu Pathing Tuning\" OpMode is started. To act as the Driver Station:");
+        System.out.println("    curl -X POST http://127.0.0.1:" + port + "/blupathing/dev/stop     (STOP: the API then reports idle)");
+        System.out.println("    curl -X POST http://127.0.0.1:" + port + "/blupathing/dev/start    (INIT + START)");
         System.out.println("  Press Ctrl+C to quit.");
         System.out.println();
 
