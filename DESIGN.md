@@ -7,15 +7,14 @@ values blucruftc.org uses. The site and the visualizer share them.
 
 | token | value | use |
 |---|---|---|
-| navy | `#070d2a` | header, footer, visualizer background |
+| navy | `#070d2a` | visualizer background |
 | navy 2 | `#0b1437` | code blocks, visualizer panels, diagram background |
-| blue 900 | `#0f2460` | landing page hero |
-| blue 700 | `#0d3070` | headings that need colour, table header rule |
+| blue 700 | `#0d3070` | headings that need colour |
 | blue 500 | `#1a6be8` | links, outline buttons, blue alliance |
 | blue 300 | `#4a90f0` | links and accents on dark, the robot in diagrams |
 | gold | `#f5c200` | primary button, current page, the planned path |
-| page | `#ffffff`, alternate band `#f3f6fc` | site background |
-| text | `#0b1433`, secondary `#4a5578` | site text |
+| page | `#ffffff`; sidebar, code and table heads `#f5f7fb`; rules `#e2e7f0` | site background |
+| text | `#1b2138`, headings `#0b1433`, secondary `#5a6380` | site text |
 | red | `#d8402f` (on dark `#ff7a66`) | red alliance, errors |
 | green | `#5fd08a` | visualizer only: the real robot when one is connected, "no problems" |
 
@@ -24,8 +23,9 @@ colour of the path the user draws. Text on gold is navy. Red and blue on the fie
 
 ## Type
 
-- Text and headings: Archivo, falling back to the system UI font. Headings are bold and in
-  sentence case. No all-caps headlines.
+- Site text and headings: Inter, falling back to the system UI font. Headings are semibold to
+  bold and in sentence case. No all-caps headlines; the small sidebar group labels are the one
+  place letters are capitals.
 - Code and numbers that are data (coordinates, times, gains): JetBrains Mono, falling back to
   the system monospace font.
 - The visualizer loads no web fonts, because it has to work offline. It uses the fallbacks.
@@ -34,12 +34,18 @@ colour of the path the user draws. Text on gold is navy. Red and blue on the fie
 
 ## Layout
 
-- Solid colours. No gradients, glows or blurred panels.
-- Corners are 6-8px on buttons, inputs, code blocks and the video. Lists and tables are
-  separated by thin rules, not put in boxes.
+- The site is laid out like a GitBook docs space: a sticky white header, a filled sidebar of
+  pages in groups on the left, the page in a 768px column, and "On this page" on the right with
+  the section being read marked in gold. Every page, the landing page included, uses it.
+- The site allows two soft effects GitBook has and nothing more: a faint gold wash at the top of
+  each page and a blurred, see-through header. The visualizer stays solid (see below).
+- Corners are 8px on buttons, code blocks, tables, hints and cards, 12px on the sidebar panel and
+  the video. Code blocks are light, with a title bar and a copy button.
+- Hints are tinted boxes with an icon: blue for a note, gold for a warning, green for good news.
+- Each docs page ends with Previous and Next cards, built from the page order in `site.js`.
 - The landing page leads with real footage of the robot. Prefer real photos, video and
   screenshots to drawings.
-- On the site, labels are ordinary words in the text font, not symbols. The visualizer uses
+- On the site, labels are ordinary words in the text font; small line icons may sit beside them. The visualizer uses
   icons as well; see below.
 
 ## The visualizer
