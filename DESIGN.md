@@ -13,8 +13,8 @@ values blucruftc.org uses. The site and the visualizer share them.
 | blue 500 | `#1a6be8` | links, outline buttons, blue alliance |
 | blue 300 | `#4a90f0` | links and accents on dark, the robot in diagrams |
 | gold | `#f5c200` | primary button, current page, the planned path |
-| page | `#ffffff`; sidebar, code and table heads `#f5f7fb`; rules `#e2e7f0` | site background |
-| text | `#1b2138`, headings `#0b1433`, secondary `#5a6380` | site text |
+| page | `#070d2a` (navy); sidebar, code and table heads `#0e1840`; rules `#1d2a5a` | site background (the site is dark) |
+| text | `#d3dbef`, headings `#f4f6fb`, secondary `#96a4c9` | site text |
 | red | `#d8402f` (on dark `#ff7a66`) | red alliance, errors |
 | green | `#5fd08a` | visualizer only: the real robot when one is connected, "no problems" |
 
@@ -34,11 +34,15 @@ colour of the path the user draws. Text on gold is navy. Red and blue on the fie
 
 ## Layout
 
-- The site is laid out like a GitBook docs space: a sticky white header, a filled sidebar of
-  pages in groups on the left, the page in a 768px column, and "On this page" on the right with
-  the section being read marked in gold. Every page, the landing page included, uses it.
-- The site allows two soft effects GitBook has and nothing more: a faint gold wash at the top of
-  each page and a blurred, see-through header. The visualizer stays solid (see below).
+- The site is laid out like a GitBook docs space: a sticky header the same navy as the page, with a thin rule under it,
+  a filled sidebar of pages in groups on the left, the page in a 768px column, and "On this page"
+  on the right. Every page, the landing page included, uses it.
+- The site is dark, with a blue and yellow theme. The page is navy and the text light. Blue is the
+  theme colour: links (`#7fb0ff` on dark), and the blue tint behind the current page.
+  Code blocks are dark, coloured like the old site's.
+  Yellow (gold) is the highlight: primary buttons (Visualizer, Get started), the bar beside the
+  current page, and the line beside the section being read. Text on gold is navy.
+- Solid colours, no gradients or blur, on the site and in the visualizer.
 - Corners are 8px on buttons, code blocks, tables, hints and cards, 12px on the sidebar panel and
   the video. Code blocks are light, with a title bar and a copy button.
 - Hints are tinted boxes with an icon: blue for a note, gold for a warning, green for good news.
