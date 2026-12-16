@@ -13,8 +13,8 @@ values blucruftc.org uses. The site and the visualizer share them.
 | blue 500 | `#1a6be8` | links, outline buttons, blue alliance |
 | blue 300 | `#4a90f0` | links and accents on dark, the robot in diagrams |
 | gold | `#f5c200` | primary button, current page, the planned path |
-| page | `#ffffff`; sidebar, code and table heads `#f5f7fb`; rules `#e2e7f0` | site background |
-| text | `#1b2138`, headings `#0b1433`, secondary `#5a6380` | site text |
+| site background | `#080e2b`, panels `#0d1638` | the docs site |
+| site text | `#f4f6fb`, secondary `#aab6d6` | the docs site |
 | red | `#d8402f` (on dark `#ff7a66`) | red alliance, errors |
 | green | `#5fd08a` | visualizer only: the real robot when one is connected, "no problems" |
 
@@ -23,30 +23,30 @@ colour of the path the user draws. Text on gold is navy. Red and blue on the fie
 
 ## Type
 
-- Site text and headings: Inter, falling back to the system UI font. Headings are semibold to
-  bold and in sentence case. No all-caps headlines; the small sidebar group labels are the one
-  place letters are capitals.
+- Site: Inter for text and headings, falling back to the system UI font. Headings are bold and
+  in sentence case. The only small capitals are the group labels in the sidebar and
+  "On this page".
 - Code and numbers that are data (coordinates, times, gains): JetBrains Mono, falling back to
   the system monospace font.
 - The visualizer loads no web fonts, because it has to work offline. It uses the fallbacks.
 - In the visualizer, text is 14px and secondary text 13px. Nothing is under 12px, and that
   includes labels drawn on the field and the charts. Mono is for numbers and code names only.
 
-## Layout
+## The site
 
-- The site is laid out like a GitBook docs space: a sticky white header, a filled sidebar of
-  pages in groups on the left, the page in a 768px column, and "On this page" on the right with
-  the section being read marked in gold. Every page, the landing page included, uses it.
-- The site allows two soft effects GitBook has and nothing more: a faint gold wash at the top of
-  each page and a blurred, see-through header. The visualizer stays solid (see below).
-- Corners are 8px on buttons, code blocks, tables, hints and cards, 12px on the sidebar panel and
-  the video. Code blocks are light, with a title bar and a copy button.
-- Hints are tinted boxes with an icon: blue for a note, gold for a warning, green for good news.
-- Each docs page ends with Previous and Next cards, built from the page order in `site.js`.
-- The landing page leads with real footage of the robot. Prefer real photos, video and
-  screenshots to drawings.
-- On the site, labels are ordinary words in the text font; small line icons may sit beside them. The visualizer uses
-  icons as well; see below.
+The site is laid out like a documentation site, not a marketing page.
+
+- Dark: navy background `#080e2b`, panels `#0d1638` with a thin `#1e2c5e` border, white text,
+  gold links.
+- A top bar with the duck and "Treadline Docs" on the left and three buttons on the right
+  (Visualizer in gold, GitHub, Blu Cru).
+- Three columns: every page listed in groups in a rounded panel on the left, the page itself
+  768px wide in the middle, and "On this page" on the right. The current page and the current
+  section are gold with a gold bar.
+- The home page is "Welcome": a few short paragraphs, the match video, and links. No hero.
+- Each page ends with Previous / Next cards.
+- Solid colours. No gradients, glows or blurred panels. Corners are 8-12px.
+- Prefer real footage, photos and screenshots to drawings.
 
 ## The visualizer
 
@@ -64,16 +64,15 @@ Settings.
   boxes or nested cards. Inputs are a filled shape with no border until they are pointed at.
 - Room: controls are 36px tall and never under 34px, list rows are 36px, panels are padded
   16px, and groups inside a panel are 16px apart.
-- It opens on an empty BIOBUZZ field with the robot at its start and a few quiet words in the
-  steps panel ("Click the field to add a point."). No example is loaded; the examples are
-  under File.
+- The first time, it opens on 6417's example path on the BIOBUZZ field (ExamplePath). After
+  that it opens on whatever was there last. The other examples are under File.
 - Top bar: wordmark, File, the name, undo and redo, then Export, Robot and Settings. Share is
   in the File menu and Help is in Settings (and on the `?` key). A warnings indicator appears
   only when there is a warning.
 - Steps: one line each. "Start" with its x, y and heading, then each path's name with its
   simulated time in small muted mono. No icons, no second line. A path driven in reverse gets
-  a small "rev" tag; a step with a warning or a timeout gets a small red dot that says why in
-  its tooltip. "Add step" is the last row.
+  a small "rev" tag; a step with a problem gets a small dot that says why in its tooltip, red
+  for a collision or an error and gold for a warning. "Add step" is the last row.
 - Properties: a label and a control, with no sentence underneath. What the sentence said is a
   tooltip on the label. A path shows Name, Direction, Corners and its waypoints as plain
   x / y rows (the remove button shows when the row is pointed at) with "Add point" under
@@ -109,6 +108,11 @@ Settings.
 - Lookahead circle: thin dashed white line. Goal point: gold diamond (white dot in the site
   diagrams, where the path is already gold).
 - Goals and loading zones use alliance blue and red. Artifacts keep their real purple and green.
+- Collisions, while "Collision detection" under the field is on: the stretch of path where the
+  robot hits a field element or the wall is red with a dark edge, a dashed red outline shows
+  the robot where it first touches, the robot is outlined red while it is touching, and the
+  timeline shows each collision as a red stretch. Warnings name the path, for example
+  "Collision · spikeMiddle1".
 - In the visualizer only the selected path is drawn at full strength, with its waypoint dots
   and numbers (and a small ring where it begins, which moves the end of the path before it).
   The other paths are a thin, dim gold line with nothing on it; clicking one selects it. With

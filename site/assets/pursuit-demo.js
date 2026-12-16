@@ -211,13 +211,13 @@
 
   // Colours follow DESIGN.md: Blu Cru navy field, gold path, blue robot.
   var C = {
-    bg: '#0b1437', grid: '#132050', gridStrong: '#1c2a5c', path: '#f5c200', pathDim: 'rgba(245,194,0,0.45)',
+    bg: '#0d1638', grid: '#152252', gridStrong: '#1c2a5c', path: '#f5c200', pathDim: 'rgba(245,194,0,0.45)',
     robot: '#4a90f0', robotFill: 'rgba(74,144,240,0.18)', front: '#ffffff', goal: '#ffffff',
     circle: 'rgba(255,255,255,0.9)', circleFill: 'rgba(255,255,255,0.05)', text: '#f4f6fb',
     muted: '#aab6d6', red: '#ff7a66', green: '#5fd08a', purple: '#ff9e57', handle: '#ffffff'
   };
-  var FONT = '500 13px Archivo, -apple-system, "Segoe UI", system-ui, sans-serif';
-  var FONT_B = '700 13px Archivo, -apple-system, "Segoe UI", system-ui, sans-serif';
+  var FONT = '500 13px Inter, -apple-system, "Segoe UI", system-ui, sans-serif';
+  var FONT_B = '600 13px Inter, -apple-system, "Segoe UI", system-ui, sans-serif';
 
   // A canvas with a world coordinate frame (y up), draggable handles and redraw on demand.
   function Stage(canvas, opt) {
