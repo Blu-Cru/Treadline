@@ -161,7 +161,14 @@ body.right-collapsed #side-grip { display: none; }
 /* playback bar: one line at the foot of the field panel */
 #playbar { flex: none; display: flex; align-items: center; gap: 12px; padding: 0 12px 10px 8px; }
 #play { color: var(--fg); }
-#scrub { flex: 1; min-width: 80px; }
+#scrub-wrap { flex: 1; min-width: 80px; position: relative; display: flex; align-items: center; }
+/* The scrubber's track is drawn here so collisions can sit on it, under the thumb. */
+#scrub-wrap::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; background: var(--border-strong); border-radius: 2px; }
+#scrub-marks { position: absolute; left: 8px; right: 8px; top: 50%; height: 4px; margin-top: -2px; pointer-events: none; }
+.scrub-mark { position: absolute; top: 0; bottom: 0; min-width: 3px; border-radius: 2px; background: var(--red); }
+#scrub { position: relative; flex: 1; }
+#scrub::-webkit-slider-runnable-track { background: transparent; }
+#scrub::-moz-range-track { background: transparent; }
 #time-label { flex: none; font: 13px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
 #time-label b { font-weight: 500; color: var(--fg); }
 #speed { width: 62px; height: 34px; font: 13px var(--font-mono); background-color: transparent; color: var(--muted); }
@@ -187,6 +194,7 @@ body.right-collapsed #side-grip { display: none; }
 .start-row { margin-bottom: 6px; }
 .tag { flex: none; padding: 0 5px; border-radius: 4px; background: var(--navy-600); font: 12px/18px var(--font-mono); color: var(--muted); }
 .flag { flex: none; width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: var(--red); }
+.flag.mild { background: var(--gold); }
 .flag + .step-time { margin-left: 0; }
 .add-step { justify-content: flex-start; gap: 8px; width: 100%; padding: 0 10px 0 10px; border-color: transparent; color: var(--muted); }
 .add-step:hover:not(:disabled) { color: var(--fg); }
@@ -283,6 +291,7 @@ table.compact td { padding: 4px 12px 4px 0; }
 .warn .wl { font-size: 12px; font-weight: 600; color: var(--gold); }
 .warn.error .wl { color: var(--red); }
 .warn.info .wl { color: var(--muted); }
+.warn .wn { font-family: var(--font-mono); font-weight: 500; }
 .warnline { padding-left: 12px; border-left: 3px solid var(--gold); }
 .notice { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: var(--radius); background: var(--navy-900); border-left: 3px solid var(--border-strong); }
 .notice span { color: var(--muted); font-size: 13px; }
@@ -404,3 +413,7 @@ body.dropping::after { content: "Drop a .path.json, robot.json, follower.json, l
 #field-note { display: flex; align-items: center; gap: 6px; }
 #field-note select.field-pick { height: 26px; font-size: 12px; padding: 0 20px 0 6px; background-color: transparent; color: var(--muted); background-position: right 6px center; }
 #field-note select.field-pick:hover { color: var(--fg); }
+#field-note .collide { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 6px; color: var(--muted); cursor: pointer; }
+#field-note .collide:hover { color: var(--fg); }
+#field-note .collide input { width: 14px; height: 14px; border-radius: 4px; }
+#field-note .collide input:checked::before { left: 3.5px; top: 0.5px; width: 4px; height: 8px; }

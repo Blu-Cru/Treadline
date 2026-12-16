@@ -1,7 +1,7 @@
 // Field canvas: drawing and mouse editing.
 import { S, on, mutate, commit, select, selectStart, setTime, poseAt, rowAt } from './store.js';
 import { FIELD, setField } from '../core/field.js';
-import { footprint } from '../core/collision.js';
+import { footprint, subPath } from '../core/collision.js';
 import { newSegment } from '../core/pathfile.js';
 import { fmtNum, theme } from './dom.js';
 
@@ -257,6 +257,14 @@ export function createFieldView(canvas, readout) {
           ctx.lineJoin = 'round'; ctx.lineCap = s.direction === 'reverse' ? 'butt' : 'round';
           if (s.direction === 'reverse') ctx.setLineDash([8, 5]);
           ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+          // Collision detection: the stretch of this path where the robot hits something turns red.
+          for (const c of S.collisions) {
+            if (c.seg !== i || c.s0 === null) continue;
+            poly(subPath(s.points, c.s0, c.s1));
+            ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+            ctx.strokeStyle = C.ink; ctx.lineWidth = selected ? 7.5 : 6; ctx.stroke();
+            ctx.strokeStyle = C.red; ctx.lineWidth = selected ? 4.5 : 3.5; ctx.stroke();
+          }
         }
         if (selected && s.points.length >= 2) {
           // direction arrows on the planned line
@@ -329,6 +337,11 @@ export function createFieldView(canvas, readout) {
         label('turn to ' + fmtNum(s.heading, 1) + '°', e[0] + 8, e[1], C.chalk, 'left', 10);
       }
     });
+  }
+
+  /** Where each collision starts: the robot's outline at first contact, dashed red. */
+  function drawCollisions() {
+    for (const c of S.collisions) drawRobot(c.pose.x, c.pose.y, c.pose.h, { stroke: C.red, width: 1.5, dash: [5, 4] });
   }
 
   function drawGhost() {
@@ -452,7 +465,8 @@ export function createFieldView(canvas, readout) {
       ctx.fillStyle = C.paint; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.lineJoin = 'miter'; ctx.stroke();
       if (S.ui.explain) drawExplain(tr, i, p, c, g);
     }
-    drawRobot(p.x, p.y, p.h, { stroke: C.chalk, width: 2, treads: C.ink });
+    const hit = S.collisions.some((c) => i >= c.i0 && i <= c.i1); // red while it is touching something
+    drawRobot(p.x, p.y, p.h, { stroke: hit ? C.red : C.chalk, width: 2, treads: C.ink });
     if (rev && (S.ui.explain || S.ui.fieldLabels)) label('reverse', c[0], c[1] + S.robot.width / 2 * view.scale + 12, C.chalk, 'center', 10, true);
   }
 
@@ -494,6 +508,7 @@ export function createFieldView(canvas, readout) {
     drawField();
     drawGhost();
     drawPlanned();
+    drawCollisions();
     drawSim();
     drawLog();
     drawStartPose();

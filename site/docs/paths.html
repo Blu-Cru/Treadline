@@ -61,9 +61,10 @@
 
 <h3>4. Simulate and read the warnings</h3>
 <p>The simulation re-runs on every change. Press <strong>Space</strong> or the play button, or drag the scrubber. The gold line is the path you drew, dashed where a path is set to reverse. The thin white trail is what the simulated robot actually drives, and it is dashed while the robot is backing up. The dashed white circle is the lookahead and the gold diamond is the goal point. <strong>Charts</strong>, on the playback bar, opens wheel power, speed and cross-track error over time.</p>
-<p>When the simulated run finds a problem, a <strong>warnings indicator</strong> appears in the top bar with the count. Click it for the list, and click a warning to jump to it. It reports things like:</p>
+<p><strong>Collision detection</strong> (the switch under the field, on by default) checks the robot's footprint against the field elements and the wall all the way through the run. Where the robot hits something, that stretch of the path turns red, a dashed red outline shows the robot where it first touches, the timeline shows the stretch in red, and the step gets a red dot.</p>
+<p>When the simulated run finds a problem, a <strong>warnings indicator</strong> appears in the top bar with the count. Click it for the list, and click a warning to jump to it. Each one names the path it's on. It reports things like:</p>
 <ul>
-  <li>the robot's footprint going through the field wall or hitting a field obstacle,</li>
+  <li>collisions: the robot hitting a field element or going through the field wall,</li>
   <li>a path or turn that timed out, and how far short it was,</li>
   <li>a corner of 70° or more that forces a near pivot,</li>
   <li>a chain that runs longer than the 30 second autonomous period.</li>

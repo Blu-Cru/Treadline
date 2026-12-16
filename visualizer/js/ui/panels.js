@@ -136,13 +136,38 @@ function stepTime(s, inf, tr) {
   const dur = (inf.endMs === null ? tr.endMs : inf.endMs) - inf.startMs;
   return h('span.step-time', { title: 'Simulated time: ' + (dur / 1000).toFixed(2) + ' s, starting at ' + (inf.startMs / 1000).toFixed(2) + ' s' }, (dur / 1000).toFixed(1) + ' s');
 }
-/** What is wrong with step i, as tooltip text for its red dot, or '' when nothing is. */
+/**
+ * What is wrong with step i: tooltip text for the dot on its row, and whether the dot is red (a
+ * collision or an error) or gold (a warning). Null when nothing is.
+ */
 function stepTrouble(s, i, inf) {
   const out = [];
+  let bad = false;
   if (inf && inf.startMs === null) out.push('Never reached in the simulation.');
   else if (inf && (inf.cutOff || (inf.timedOut && s.type !== 'waitUntil'))) out.push('Timed out in the simulation.');
-  for (const w of S.warnings) if (w.segment === i && w.level !== 'info' && !out.includes(w.message)) out.push(w.message);
-  return out.join(' ');
+  if (inf && inf.cutOff) bad = true;
+  for (const w of S.warnings) {
+    if (w.segment !== i || w.level === 'info') continue;
+    if (w.level === 'error') bad = true;
+    const text = w.kind === 'collision' ? 'Collision: ' + w.message[0].toLowerCase() + w.message.slice(1) : w.message;
+    if (!out.includes(text)) out.push(text);
+  }
+  return out.length ? { text: out.join(' '), bad } : null;
+}
+
+// What each kind of warning is called in the list.
+const KIND_LABEL = { collision: 'Collision', timeout: 'Timeout', unfinished: 'Didn’t finish', unreached: 'Never reached',
+  overtime: 'Too long', corner: 'Sharp corner', outside: 'Outside the field', short: 'Short leg', note: 'Note', problem: 'Problem' };
+/** A step as the warnings list names it: a path by its name, any other step by what it does. */
+function stepName(i) {
+  const s = S.doc.segments[i];
+  if (!s) return '';
+  switch (s.type) {
+    case 'path': return s.name || 'Path';
+    case 'turn': return 'Turn to ' + fmtNum(s.heading, 1) + '°';
+    case 'turnToPoint': return (s.reverse ? 'Turn its back to ' : 'Turn to face ') + '(' + fmtNum(s.x, 1) + ', ' + fmtNum(s.y, 1) + ')';
+    default: return TYPE_LABEL[s.type] + ' ' + stepSummary(s, S.resolved.segments[i]);
+  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -162,7 +187,7 @@ function renderSteps(body) {
       h('span.step-title' + (s.type === 'path' ? '.code' : ''), null, stepTitle(s)),
       s.type === 'path' ? null : h('span.step-sum', null, stepSummary(s, S.resolved.segments[i])),
       s.type === 'path' && s.direction === 'reverse' ? h('span.tag', { title: 'Driven in reverse' }, 'rev') : null,
-      trouble ? h('i.flag', { role: 'img', 'aria-label': trouble, dataset: { tip: trouble } }) : null,
+      trouble ? h('i.flag' + (trouble.bad ? '' : '.mild'), { role: 'img', 'aria-label': trouble.text, dataset: { tip: trouble.text } }) : null,
       stepTime(s, inf, tr));
   });
   const startRow = h('button.step.start-row' + (S.sel.start ? '.sel' : ''), {
@@ -393,14 +418,21 @@ function renderTable(body, kind) {
 
 function renderWarnings(body) {
   const W = S.warnings;
-  const word = { error: 'Error', warn: 'Warning', info: 'Note' };
+  const word = { error: 'Problem', warn: 'Warning', info: 'Note' };
+  const detect = S.ui.collisions !== false;
   body.append(h('div.sect', null,
-    h('p.muted', null, 'Checked against the simulated run: the robot’s footprint swept along the path, timeouts, and corners a tank drive has to pivot through. Click one to jump to it.')));
+    h('p.muted', null, 'Checked against the simulated run: '
+      + (detect ? 'where the robot hits a field element or the wall, ' : '') + 'timeouts, and corners a tank drive has to pivot through. Click one to jump to it.'),
+    detect ? null : h('p.muted', null, 'Collision detection is off. ',
+      h('button.link', { type: 'button', dataset: { k: 'collideon' }, onclick: () => setUi({ collisions: true }) }, 'Turn it on'), '.')));
   if (!W.length) { body.append(h('div.sect', null, h('div.good-line', null, icon('checkCircle'), 'No problems found.'))); return; }
-  body.append(h('div.warns', null, W.map((w) => h('button.warn.' + w.level, { type: 'button', onclick: () => {
-    if (w.segment >= 0) select(w.segment, -1);
-    if (w.t !== null && w.t !== undefined) setTime(w.t);
-  } }, h('span.wl', null, word[w.level] + (w.segment >= 0 ? ' · step ' + (w.segment + 1) : '')), h('span.wm', null, w.message)))));
+  body.append(h('div.warns', null, W.map((w) => {
+    const name = w.segment >= 0 ? stepName(w.segment) : '';
+    return h('button.warn.' + w.level, { type: 'button', onclick: () => {
+      if (w.segment >= 0 && S.doc.segments[w.segment]) select(w.segment, -1);
+      if (w.t !== null && w.t !== undefined) setTime(w.t);
+    } }, h('span.wl', null, KIND_LABEL[w.kind] || word[w.level], name ? [' · ', h('span.wn', null, name)] : null), h('span.wm', null, w.message));
+  })));
 }
 
 // ---------------------------------------------------------------------------------------------

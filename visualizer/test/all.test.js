@@ -7,7 +7,7 @@ import { newDoc, newSegment, resolveDoc, toPathFile, serializePathFile, fromPath
   parseRobotFile, parseFollowerFile, robotFileText, followerFileText, javaName, uniqueName, pathNames, hasSequencing } from '../js/core/pathfile.js';
 import { exportLibraryJava, exportSixWheelJava, exportPointsJava } from '../js/core/exportJava.js';
 import { parseJava, chainsToDoc } from '../js/core/importJava.js';
-import { footprint, convexIntersect, wallOverlap, computeWarnings } from '../js/core/collision.js';
+import { footprint, convexIntersect, wallOverlap, computeWarnings, findCollisions, subPath } from '../js/core/collision.js';
 import { encodePlain, decodePlain, utf8Encode, utf8Decode, b64urlEncode, b64urlDecode } from '../js/core/share.js';
 import { parseLog, traceToLogCsv } from '../js/core/logs.js';
 import { createTuner, runCost } from '../js/core/autotune.js';
@@ -925,17 +925,50 @@ test('driving into the goal, through a wall, timing out and sharp corners are al
   d.startPose = { x: -30, y: -30, heading: 225 };
   d.segments = [{ ...newSegment('path'), waypoints: [[-62, -62]], timeoutMs: 3000 }];
   let res = resolveDoc(d), tr = simulate(res, CFG, ROBOT);
-  ok(computeWarnings(res, tr, ROBOT, CFG).some((w) => /blue goal/.test(w.message)), 'goal hit');
+  ok(computeWarnings(res, tr, ROBOT, CFG).some((w) => w.kind === 'collision' && /Blue goal/.test(w.message)), 'goal hit');
   d.startPose = { x: 40, y: 0, heading: 0 };
   d.segments = [{ ...newSegment('path'), waypoints: [[70, 0], [70, 30]], timeoutMs: 600 }];
   res = resolveDoc(d); tr = simulate(res, CFG, ROBOT);
   const w = computeWarnings(res, tr, ROBOT, CFG);
   ok(w.some((x) => /field wall/.test(x.message)), 'wall');
-  ok(w.some((x) => /timed out/.test(x.message) && /short of its end/.test(x.message)), 'timeout: ' + JSON.stringify(w.map((x) => x.message)));
-  ok(w.some((x) => /90 deg corner/.test(x.message)), 'corner');
+  ok(w.some((x) => x.kind === 'timeout' && /Timed out/.test(x.message) && /short of its end/.test(x.message)), 'timeout: ' + JSON.stringify(w.map((x) => x.message)));
+  ok(w.some((x) => x.kind === 'corner' && /90° corner/.test(x.message)), 'corner');
   d.segments = [{ ...newSegment('wait'), ms: 31000 }];
   res = resolveDoc(d); tr = simulate(res, CFG, ROBOT);
   ok(computeWarnings(res, tr, ROBOT, CFG).some((x) => /30 s autonomous/.test(x.message)), 'period');
+});
+test('collisions: one per contact, with the stretch of path the robot was on', () => {
+  // Into the blue goal's corner: the robot touches the goal well before the end of the path.
+  const d = newDoc();
+  d.startPose = { x: -30, y: -30, heading: 225 };
+  d.segments = [{ ...newSegment('path'), waypoints: [[-62, -62]], timeoutMs: 3000 }];
+  const res = resolveDoc(d), tr = simulate(res, CFG, ROBOT);
+  const hits = findCollisions(res, tr, ROBOT);
+  const g = hits.find((c) => c.what === 'the Blue goal');
+  ok(g, 'the blue goal is named: ' + JSON.stringify(hits.map((c) => c.what)));
+  ok(hits.every((c) => c.seg === 0), 'all in the one path, coasting included');
+  eq(hits.filter((c) => c.id === 'blueGoal').length, 1, 'one contact, one entry');
+  ok(g.t1 > g.t0 && g.i1 > g.i0, 'a time span');
+  const len = Math.hypot(32, 32);
+  ok(g.s0 !== null && g.s1 > g.s0 && g.s0 > 0 && g.s1 <= len + 1e-9, 'a stretch inside the path: ' + g.s0 + '..' + g.s1);
+  ok(g.s1 > len - 2, 'it runs on to where the robot stops');
+  // The stretch starts about where the robot was at first contact.
+  const p0 = subPath(res.segments[0].points, g.s0, g.s1)[0];
+  ok(Math.hypot(p0[0] - g.pose.x, p0[1] - g.pose.y) < 3, 'stretch starts at the first contact');
+  // Warnings: called collisions, and no step numbers in the text (the interface names the path).
+  const w = computeWarnings(res, tr, ROBOT, CFG, { collisions: hits });
+  const cw = w.filter((x) => x.kind === 'collision');
+  eq(cw.length, hits.length);
+  ok(cw.every((x) => x.level === 'error' && x.segment === 0 && !/segment|step/i.test(x.message)), JSON.stringify(cw.map((x) => x.message)));
+  ok(/^Hits the Blue goal (from|at) /.test(cw.find((x) => /goal/.test(x.message)).message));
+  // Collision detection off: nothing about hits.
+  ok(!computeWarnings(res, tr, ROBOT, CFG, { collisions: false }).some((x) => x.kind === 'collision'));
+});
+test('subPath cuts a polyline between two distances along it', () => {
+  const P = [[0, 0], [10, 0], [10, 10]];
+  eq(subPath(P, 2, 5), [[2, 0], [5, 0]]);
+  eq(subPath(P, 5, 15), [[5, 0], [10, 0], [10, 5]]);
+  eq(subPath(P, 0, 20), [[0, 0], [10, 0], [10, 10]]);
 });
 test('field schematic sanity: goals in the -x corners, mirrored pairs', () => {
   const b = FIELD.obstacles.find((o) => o.id === 'blueGoal'), r = FIELD.obstacles.find((o) => o.id === 'redGoal');

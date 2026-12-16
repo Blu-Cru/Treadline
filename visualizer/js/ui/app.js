@@ -344,8 +344,8 @@ function helpDialog() {
   ];
   const where = [
     ['Steps (left)', 'The start pose, then your paths in the order the simulation drives them, each with its simulated time. “rev” marks a path driven in reverse; a red dot marks one with a warning, and says why when you point at it. “Add step” adds a path or a turn.'],
-    ['Field (middle)', 'Draw here. Only the selected path shows its waypoints; the others are faint lines you can click. The buttons on the field set snap, rotate and fit the view; the last one holds field labels (zone names, axes, wall coordinates, the fine grid), ghost, explain and mirror. The menu under the field picks which field is drawn.'],
-    ['Playback (under the field)', 'Play, or drag the scrubber: the robot drives the paths, leaving a trail, with its lookahead circle and goal point. The total time turns red past 30 s. “Charts” shows wheel power, speed and cross-track error.'],
+    ['Field (middle)', 'Draw here. Only the selected path shows its waypoints; the others are faint lines you can click. The buttons on the field set snap, rotate and fit the view; the last one holds field labels (zone names, axes, wall coordinates, the fine grid), ghost, explain and mirror. Under the field: the collision detection switch, and the menu that picks which field is drawn.'],
+    ['Playback (under the field)', 'Play, or drag the scrubber: the robot drives the paths, leaving a trail, with its lookahead circle and goal point. Red stretches on the timeline are collisions. The total time turns red past 30 s. “Charts” shows wheel power, speed and cross-track error.'],
     ['Properties (right)', 'The selected path’s name, direction, corners and waypoints. Its start point, timeout and max power are under “More”. Move, duplicate, deselect and delete are at the top of the panel. Point at a label for what it means. With nothing selected, a summary of all the paths.'],
     ['Export', '“Points and paths” writes a CommonPoints class with every spot once and one named path per line, for your own code to run in its own order. The other tabs write everything as one chain, or the path file.'],
     ['File', 'New, open, save and import Java. The page opens on an empty field; “Examples” has 6417’s close blue autonomous and a few demonstrations. “Share link” copies a link with all the paths in it.'],
@@ -355,7 +355,7 @@ function helpDialog() {
   ];
   modal(BRAND + ' help', h('div.help', null,
     h('p', null, BRAND + ' draws paths for tank (differential) drives and runs them through the same pure pursuit controller the robot uses, against a simple model of the robot. Draw the paths, name them, and export them to your code.'),
-    h('p.muted', null, 'Gold line = the path you drew, dashed where it is set to reverse; the selected path is the bold one. Once you play or scrub: thin white trail = where the simulated robot has driven, dashed while it backs up; dashed white circle = lookahead; gold diamond = goal point. Green = the real robot, when one is connected. Coordinates are FTC field inches: origin at the centre, heading 0° along +x, counter-clockwise positive.'),
+    h('p.muted', null, 'Gold line = the path you drew, dashed where it is set to reverse; the selected path is the bold one. Red = where the robot hits a field element or the wall, with a dashed red outline where it first touches (collision detection; switch it off under the field). Once you play or scrub: thin white trail = where the simulated robot has driven, dashed while it backs up; dashed white circle = lookahead; gold diamond = goal point. Green = the real robot, when one is connected. Coordinates are FTC field inches: origin at the centre, heading 0° along +x, counter-clockwise positive.'),
     h('h3', null, 'Where things are'),
     h('dl.where', null, where.map(([k, d]) => [h('dt', null, k), h('dd', null, d)])),
     h('h3', null, 'Keyboard and mouse'),
@@ -404,7 +404,10 @@ function updateTopbar() {
   if (document.activeElement !== tb.name) tb.name.value = S.doc.name;
   tb.undo.disabled = !canUndo(); tb.redo.disabled = !canRedo();
   const nWarn = S.warnings.filter((w) => w.level !== 'info').length, nErr = S.warnings.filter((w) => w.level === 'error').length;
-  const text = nWarn ? nWarn + (nWarn === 1 ? ' warning' : ' warnings') : 'No warnings';
+  const nHit = S.warnings.filter((w) => w.kind === 'collision').length, nOther = nWarn - nHit;
+  const count = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  const text = !nWarn ? 'No warnings' : !nHit ? count(nWarn, 'warning', 'warnings')
+    : count(nHit, 'collision', 'collisions') + (nOther ? ', ' + count(nOther, 'warning', 'warnings') : '');
   tb.warn.className = 'tb-btn warn-ind collapsible ' + (nErr ? 'err' : nWarn ? 'some' : 'none') + (S.ui.view === 'warnings' ? ' on' : '');
   // Nothing to say, nothing to show: the indicator appears with the first warning (the overview says when there are none).
   tb.warn.hidden = !nWarn && S.ui.view !== 'warnings';
@@ -447,9 +450,14 @@ function renderTools() {
 on('ui', renderTools);
 renderTools();
 // Under the field: which field is drawn, as a picker. The choice is saved with the path.
+// Beside it, the collision detection switch: red on the path, the timeline and the steps where the robot hits something.
 const renderFieldNote = () => {
   const el = clear($('#field-note'));
-  el.hidden = !S.ui.schematic;
+  const detect = S.ui.collisions !== false;
+  el.append(h('label.collide', { dataset: { tip: detect ? 'Collision detection is on: where the robot hits a field element or the wall shows red. Click to turn it off.'
+    : 'Collision detection is off. Click to show where the robot hits a field element or the wall.' } },
+  h('input', { type: 'checkbox', checked: detect, 'aria-label': 'Collision detection', dataset: { k: 'collide' }, onchange: (e) => setUi({ collisions: e.target.checked }) }),
+  h('span', null, 'Collision detection')));
   if (!S.ui.schematic) return;
   const cur = FIELDS[S.doc.field] ? S.doc.field : 'decode';
   const sel = h('select.field-pick', { title: 'Which field to draw', 'aria-label': 'Field',
@@ -524,6 +532,19 @@ function updateTime() {
   renderExplain(i);
 }
 on('doc', updateTime); on('time', updateTime);
+
+// Collisions as red stretches on the timeline, like the red stretches of path on the field.
+const scrubMarks = $('#scrub-marks');
+function renderScrubMarks() {
+  clear(scrubMarks);
+  const end = S.trace ? S.trace.endMs : 0;
+  if (!end) return;
+  for (const c of S.collisions) {
+    scrubMarks.append(h('i.scrub-mark', { style: { left: (c.t0 / end * 100) + '%', width: ((c.t1 - c.t0) / end * 100) + '%' } }));
+  }
+}
+on('doc', renderScrubMarks); on('ui', renderScrubMarks);
+renderScrubMarks();
 on('ui', () => { speedSel.value = String(S.ui.speed); renderExplain(rowAt(S.time)); });
 
 // ---------------------------------------------------------------------------------------------

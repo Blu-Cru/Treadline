@@ -2,7 +2,7 @@
 import { DEFAULT_CONFIG, DEFAULT_ROBOT, withDefaults, diffFromDefaults } from '../core/defaults.js';
 import { resolveDoc, mirrorDoc, cloneDoc, newDoc, toPathFile, fromPathFile, pathNames } from '../core/pathfile.js';
 import { simulate } from '../core/sim.js';
-import { computeWarnings } from '../core/collision.js';
+import { computeWarnings, findCollisions } from '../core/collision.js';
 import { setField } from '../core/field.js';
 import { firstDoc } from '../core/examples.js';
 
@@ -22,8 +22,9 @@ export const S = {
     view: 'props', charts: false, leftCollapsed: false, rightCollapsed: false, liveOnField: true,
     sequencing: false,           // Settings switch: offer waits, events and markers (off: paths and turns only)
     fieldLabels: false,          // field "more" menu: zone names, axes, wall coordinates and the fine grid
+    collisions: true,            // collision detection: red where the robot hits a field element or the wall
     exportTarget: 'library' },   // "Points and paths" export: 'library' or 'sixwheel'
-  resolved: null, mirrored: null, cfg: null, robot: null, trace: null, warnings: [],
+  resolved: null, mirrored: null, cfg: null, robot: null, trace: null, warnings: [], collisions: [],
   time: 0, playing: false,
   log: null, logOffset: 0,
   live: null,                    // robot connection: { fresh, pose, path, x, y } while a robot is connected (see ui/robot.js)
@@ -57,10 +58,11 @@ export function recompute() {
   S.mirrored = S.ui.ghost ? resolveDoc(mirrorDoc(S.doc)) : null;
   try {
     S.trace = simulate(S.resolved, S.cfg, S.robot, { maxMs: 60000, coastMs: 1500 });
-    S.warnings = computeWarnings(S.resolved, S.trace, S.robot, S.cfg);
+    S.collisions = S.ui.collisions === false ? [] : findCollisions(S.resolved, S.trace, S.robot);
+    S.warnings = computeWarnings(S.resolved, S.trace, S.robot, S.cfg, { collisions: S.collisions });
   } catch (e) {
     console.error(e);
-    S.trace = null;
+    S.trace = null; S.collisions = [];
     S.warnings = [{ level: 'error', message: 'Simulation failed: ' + e.message, segment: -1, t: null }];
   }
   S.simMs = performance.now() - t0;
@@ -125,7 +127,7 @@ export function loadDoc(doc) {
 
 export function setUi(patch) {
   Object.assign(S.ui, patch);
-  if ('ghost' in patch) recompute();
+  if ('ghost' in patch || 'collisions' in patch) recompute();
   autosave();
   emit('ui');
 }
