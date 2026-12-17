@@ -25,10 +25,11 @@
 <h1>Fast, reliable, open&#8209;source path following for robots that can't strafe</h1>
 <svg class="hero-path" viewBox="0 0 768 84" role="img" aria-label="A tank drive robot following a gold path, with its lookahead circle around it">
   <path class="hp-plan" d="M12 62 C 170 62, 236 16, 384 32 S 604 70, 756 22"/>
-  <path class="hp-trail" pathLength="1" d="M12 62 C 170 62, 236 16, 384 32 S 604 70, 756 22">
+  <path class="hp-trail" pathLength="1" stroke-dashoffset="1" d="M12 62 C 170 62, 236 16, 384 32 S 604 70, 756 22">
     <animate attributeName="stroke-dashoffset" values="1;1;0" keyTimes="0;0.15;1" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.25 1" dur="3.2s" fill="freeze"/>
   </path>
-  <g class="hp-robot">
+  <g class="hp-robot" visibility="hidden">
+    <set attributeName="visibility" to="visible" begin="0s" fill="freeze"/>
     <circle class="hp-look" r="21"/>
     <rect x="-11" y="-9" width="22" height="18" rx="2.5"/>
     <path class="hp-front" d="M11 -9V9"/>
