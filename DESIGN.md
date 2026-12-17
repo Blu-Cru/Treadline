@@ -12,14 +12,17 @@ values blucruftc.org uses. The site and the visualizer share them.
 | blue 700 | `#0d3070` | headings that need colour |
 | blue 500 | `#1a6be8` | links, outline buttons, blue alliance |
 | blue 300 | `#4a90f0` | links and accents on dark, the robot in diagrams |
-| gold | `#f5c200` | primary button, current page, the planned path |
+| gold | `#f5c200` | primary button, the bar beside the current page and section, the planned path |
 | site background | `#080e2b`, panels `#0d1638` | the docs site |
 | site text | `#f4f6fb`, secondary `#aab6d6` | the docs site |
+| site blue | links `#7fb0ff`, current page `#9cc4ff` on `#142a63`, hover borders `#4a90f0` | the docs site |
 | red | `#d8402f` (on dark `#ff7a66`) | red alliance, errors |
 | green | `#5fd08a` | visualizer only: the real robot when one is connected, "no problems" |
 
-Gold is the accent. It marks the one thing to press or the thing that is selected, and it is the
-colour of the path the user draws. Text on gold is navy. Red and blue on the field mean alliance.
+On the site, blue is the theme colour (links, the current page) and gold the highlight (primary
+buttons, the bars beside the current page and section). In the visualizer gold is the accent: it
+marks the one thing to press or the thing that is selected, and it is the colour of the path the
+user draws. Text on gold is navy. Red and blue on the field mean alliance.
 
 ## Type
 
@@ -37,12 +40,12 @@ colour of the path the user draws. Text on gold is navy. Red and blue on the fie
 The site is laid out like a documentation site, not a marketing page.
 
 - Dark: navy background `#080e2b`, panels `#0d1638` with a thin `#1e2c5e` border, white text,
-  gold links.
+  blue links.
 - A top bar with the duck and "Treadline Docs" on the left and three buttons on the right
   (Visualizer in gold, GitHub, Blu Cru).
 - Three columns: every page listed in groups in a rounded panel on the left, the page itself
-  768px wide in the middle, and "On this page" on the right. The current page and the current
-  section are gold with a gold bar.
+  768px wide in the middle, and "On this page" on the right. The current page is blue on a blue tint
+  with a gold bar; the current section is blue with a gold bar.
 - The front page ("Welcome" in the sidebar) is the one page allowed to show off. It leads with
   the headline, a small drawing of a tank robot driving a gold path once (the trail fills in
   behind it, the planned path stays faint ahead), and two buttons, Open the visualizer and Get
