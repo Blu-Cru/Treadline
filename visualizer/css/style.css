@@ -119,8 +119,10 @@ kbd { font-size: 12px; border: 1px solid var(--border-strong); border-radius: 5p
 
 /* top bar */
 #topbar { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 16px; flex: none; }
-.brand { display: flex; align-items: center; gap: 10px; }
-.brand h1 { font: 800 19px/1 var(--font-display); letter-spacing: -0.01em; }
+.brand { display: flex; align-items: center; gap: 10px; margin: 0 -6px; padding: 6px; border-radius: var(--radius); color: inherit; text-decoration: none; }
+.brand h1 { font: 800 19px/1 var(--font-display); letter-spacing: -0.01em; transition: color 0.15s; }
+a.brand:hover h1 { color: var(--gold); }
+a.brand:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 .tb-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .tb-pair { display: flex; }
 .tb-btn { border-color: transparent; padding: 0 10px; }

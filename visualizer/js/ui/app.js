@@ -1,5 +1,5 @@
 // Entry point: wires the store, the field, the charts, the panels, dialogs and shortcuts.
-import { BRAND, TEAM_CREDIT, TEAM_URL, REPO_URL } from '../core/brand.js';
+import { BRAND, TEAM_CREDIT, TEAM_URL, REPO_URL, DOCS_URL } from '../core/brand.js';
 import { S, on, emit, init, mutate, commit, undo, redo, canUndo, canRedo, loadDoc, setUi, select, setTime, rowAt } from './store.js';
 import { FIELDS } from '../core/field.js';
 import { h, $, clear, download, copyText, pickFiles, readFile, toast, modal, fmtNum, theme, iconBtn, labelBtn, menu } from './dom.js';
@@ -20,6 +20,14 @@ import { DEFAULT_CONFIG, DEFAULT_ROBOT, AUTO_PERIOD_S, diffFromDefaults, withDef
 init();
 document.title = BRAND + ' – tank drive path visualizer';
 for (const el of document.querySelectorAll('[data-brand]')) el.textContent = BRAND;
+// The logo goes back to the docs home page. Next to the docs (GitHub Pages, or the repository
+// served from your computer) that is ../site/; a copy on its own, like the one the robot
+// serves, opens the published docs in a new tab instead. The paths stay saved in this browser.
+{
+  const home = document.querySelector('a.brand');
+  if (home && !/\/visualizer\/(index\.html)?$/.test(location.pathname)) { home.href = DOCS_URL; home.target = '_blank'; home.rel = 'noopener'; }
+  if (home) home.dataset.tip = 'Docs home page';
+}
 const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+';
 
 const field = createFieldView($('#field'), $('#readout'));
@@ -356,7 +364,8 @@ function helpDialog() {
     ['Playback (under the field)', 'Play, or drag the scrubber: the robot drives the paths, leaving a trail, with its lookahead circle and goal point. Red stretches on the timeline are collisions. The total time turns red past 30 s. “Charts” shows wheel power, speed and cross-track error.'],
     ['Properties (right)', 'The selected path’s name, direction, corners and waypoints. Its start point, timeout and max power are under “More”. Move, duplicate, deselect and delete are at the top of the panel. Point at a label for what it means. With nothing selected, a summary of all the paths.'],
     ['Export', '“Points and paths” writes a CommonPoints class with every spot once and one named path per line, for your own code to run in its own order. The other tabs write everything as one chain, or the path file.'],
-    ['File', 'New, open, save and import Java. The page opens on an empty field; “Examples” has 6417’s close blue autonomous and a few demonstrations. “Share link” copies a link with all the paths in it.'],
+    ['Treadline (top left)', 'Back to the docs home page. Your paths stay saved in this browser for when you come back.'],
+    ['File', 'New, open, save and import Java. The first time, the page opens on 6417’s example path on the BIOBUZZ field; “Examples” has 6417’s close blue autonomous and a few demonstrations. “Share link” copies a link with all the paths in it.'],
     ['Warnings', 'Shows up in the top bar when the simulated run finds something: walls, obstacles, timeouts, sharp corners.'],
     ['Robot', 'Connect to the robot over its Wi-Fi: send paths, fetch tuning results and logs, watch it live and run the tuning menu.'],
     ['Settings', 'Follower gains, the robot profile, the field image, log replay, auto-tune and this help. “Sequencing steps” brings back waits, events and markers if you want the visualizer to plan the whole autonomous.'],
