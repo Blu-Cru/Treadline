@@ -2,7 +2,7 @@
 // the tuning menu. Nothing is requested until the user presses Connect; the one exception is a
 // single `info` check when this page was itself served from the robot's /treadline/ folder.
 import { S, on, emit, mutate, loadDoc, setUi } from './store.js';
-import { h, clear, toast, theme, iconBtn, labelBtn, segmented, confirmDialog, fmtNum } from './dom.js';
+import { h, clear, toast, theme, iconBtn, labelBtn, holdBtn, segmented, confirmDialog, fmtNum } from './dom.js';
 import { icon } from './icons.js';
 import { createRemote, defaultAddress, servedByRobot, normalizeAddress, explainError, blockedByHttps, HTTPS_HINT, pathFileRel, isRemoteFileName, BUTTONS } from '../core/remote.js';
 import { serializePathFile, fromPathFile, fileSafeName, parseRobotFile, parseFollowerFile, followerFileText } from '../core/pathfile.js';
@@ -136,9 +136,9 @@ export function createRobot(app) {
 
   // ---- actions ------------------------------------------------------------------------------
   /** Run one file action at a time, with the buttons disabled meanwhile. */
-  async function act(fn) {
+  async function act(fn, what) {
     if (R.busy || !R.client) return;
-    R.busy = true; changed();
+    R.busy = what || true; changed();
     try { await fn(R.client); } catch (e) { fail(e); } finally { R.busy = false; changed(); }
   }
   const sendPath = () => act(async (c) => {
@@ -146,7 +146,7 @@ export function createRobot(app) {
     await c.putFile(rel, serializePathFile(S.doc));
     toast('Sent ' + rel + ' to the robot.' + (S.resolved.issues.length ? ' Zero-length paths were left out.' : ''));
     R.files = await c.files();
-  });
+  }, 'send');
   const loadPath = (name) => act(async (c) => {
     const text = await c.getFile('paths/' + name);
     let doc;
@@ -154,10 +154,8 @@ export function createRobot(app) {
     loadDoc(doc); app.fit();
     toast('Loaded ' + name + ' from the robot. Undo brings your path back.');
   });
-  const deletePath = async (name) => {
-    if (!(await confirmDialog('Delete from the robot?', 'This deletes paths/' + name + ' on the robot. It cannot be undone from here.', 'Delete', true))) return;
-    act(async (c) => { await c.deleteFile('paths/' + name); toast('Deleted ' + name + ' from the robot.'); R.files = await c.files(); });
-  };
+  // The delete button has to be held, so there is no dialog to click through.
+  const deletePath = (name) => act(async (c) => { await c.deleteFile('paths/' + name); toast('Deleted ' + name + ' from the robot.'); R.files = await c.files(); });
   const getProfile = () => act(async (c) => {
     const text = await c.getFile('robot.json');
     let r;
@@ -210,13 +208,13 @@ export function createRobot(app) {
     const exists = f.paths.some((p) => 'paths/' + p.name === rel);
     body.append(
       h('div.sect', null,
-        labelBtn('upload', 'Send this path to the robot', sendPath, { cls: '.primary.block', disabled: R.busy }),
+        labelBtn('upload', R.busy === 'send' ? 'Sending…' : 'Send this path to the robot', sendPath, { cls: '.primary.block' + (R.busy === 'send' ? '.working.unknown' : ''), disabled: R.busy }),
         h('p.muted.small', null, (exists ? 'Replaces ' : 'Saves it as ') + rel + '. Run it with “Follow a path file” in the tuning menu, or load it in your own OpMode.')),
       h('div.sect', null,
         h('div.sect-head', null, h('h3', null, 'Paths on the robot'), iconBtn('refresh', 'Refresh the lists', refreshFiles, { cls: '.sm' })),
         fileRows(f.paths, 'paths', (name) => [
           h('button.small', { type: 'button', disabled: R.busy, onclick: () => loadPath(name) }, 'Load'),
-          iconBtn('trash', 'Delete ' + name + ' from the robot', () => deletePath(name), { cls: '.sm.danger', disabled: R.busy })],
+          holdBtn('trash', 'Delete ' + name + ' from the robot', () => deletePath(name), { cls: '.sm.danger', disabled: R.busy })],
         'No path files on the robot yet.')),
       h('div.sect', null,
         h('h3', null, 'Tuning results'),

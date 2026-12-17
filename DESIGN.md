@@ -43,9 +43,23 @@ The site is laid out like a documentation site, not a marketing page.
 - Three columns: every page listed in groups in a rounded panel on the left, the page itself
   768px wide in the middle, and "On this page" on the right. The current page and the current
   section are gold with a gold bar.
-- The home page is "Welcome": a few short paragraphs, the match video, and links. No hero.
+- The front page ("Welcome" in the sidebar) is the one page allowed to show off. It leads with
+  the headline, a small drawing of a tank robot driving a gold path once (the trail fills in
+  behind it, the planned path stays faint ahead), and two buttons, Open the visualizer and Get
+  started. Then the match video, a card for each part (library, visualizer, tuner), where it
+  comes from, and links.
 - Each page ends with Previous / Next cards.
-- Solid colours. No gradients, glows or blurred panels. Corners are 8-12px.
+- Search is the magnifier in the top bar (or `/`, or Ctrl/Cmd+K). It reads the docs pages in the
+  browser, so there is no index to build; it needs the site served over http.
+- Motion is small and always says something: the search icon unrolls into a field and pushes
+  the buttons aside; the gold bar in "On this page" and the pill under the pointer in the
+  sidebar glide to the next item, the edge in front first; the gold buttons lean toward the
+  pointer and their label leans a little further; the match video waits behind a shimmer, and
+  that shimmer uncovers the player; search results and the phone menu grow out of what opened
+  them; the switches in the diagrams squash as they flip; Copy fills like a bar, then drains
+  back. With reduced motion turned on, all of it holds still.
+- Solid colours. No gradients, glows or blurred panels, except the shimmer that stands in for
+  the video while it loads. Corners are 8-12px.
 - Prefer real footage, photos and screenshots to drawings.
 
 ## The visualizer
@@ -83,6 +97,12 @@ Settings.
 - Charts open from the "Charts" button. Follower gains, the robot profile, the lab tools and
   the help open from Settings. The robot connection opens from "Robot". A new feature goes
   behind one of these, not into the first screen.
+- Motion only where it helps someone work: menus grow out of the button that opened them; the
+  chosen option of a segmented control glides to a new choice; a long job shows its progress in
+  its own button ("Run auto-tune" turns into "Stop · 45%" with a gold bar, "Send this path to
+  the robot" into "Sending…"), then the button turns back; deleting a file on the robot, which
+  cannot be undone, is a button you hold until it fills, instead of a dialog. Nothing moves
+  just to look good.
 - The visualizer is for drawing paths, not for sequencing an autonomous. "Add step" offers
   Path and Turn. Waits, events and markers stay behind the "Sequencing steps" switch in
   Settings, off by default, because teams sequence their subsystems in their own code.

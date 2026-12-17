@@ -185,8 +185,14 @@ export function menu(anchor, items, opts) {
   let x = opts.side === 'right' ? r.right + 8 : (opts.align === 'end' ? r.right - b.width : r.left);
   let y = opts.side === 'right' ? r.top : r.bottom + 6;
   if (y + b.height > window.innerHeight - 8) y = Math.max(8, opts.side === 'right' ? window.innerHeight - b.height - 8 : r.top - b.height - 6);
-  box.style.left = Math.round(Math.max(8, Math.min(window.innerWidth - b.width - 8, x))) + 'px';
-  box.style.top = Math.round(y) + 'px';
+  const left = Math.round(Math.max(8, Math.min(window.innerWidth - b.width - 8, x))), top = Math.round(y);
+  box.style.left = left + 'px';
+  box.style.top = top + 'px';
+  // It grows out of the button that opened it, so it is clear where it came from.
+  const ox = opts.side === 'right' ? 0 : Math.max(0, Math.min(b.width, r.left + r.width / 2 - left));
+  const oy = opts.side === 'right' ? Math.max(0, Math.min(b.height, r.top + r.height / 2 - top)) : (top < r.top ? b.height : 0);
+  box.style.transformOrigin = ox + 'px ' + oy + 'px';
+  if (!reducedMotion()) box.animate([{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, transform: 'none' }], { duration: 150, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
   anchor.setAttribute('aria-haspopup', 'menu'); anchor.setAttribute('aria-expanded', 'true');
   document.addEventListener('pointerdown', onDown, true);
   document.addEventListener('keydown', onKey, true);
@@ -197,13 +203,71 @@ export function menu(anchor, items, opts) {
   return openMenu;
 }
 
-/** Segmented control: a row of options, one chosen. options: [[value, label, hint?]]. */
+export const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+// The option each segmented control had last time it was drawn, so a new choice can glide over.
+const segChosen = new Map();
+/**
+ * Segmented control: a row of options, one chosen. options: [[value, label, hint?]].
+ * The chosen option sits on a pill; when the choice changes it glides over, the edge in front first.
+ */
 export function segmented(k, value, options, onValue, label) {
-  return h('div.seg-ctl', { role: 'radiogroup', 'aria-label': label || k },
+  const i = options.findIndex((o) => o[0] === value), n = options.length;
+  const was = segChosen.has(k) ? segChosen.get(k) : i;
+  segChosen.set(k, i);
+  const pill = h('span.seg-pill', { 'aria-hidden': 'true' });
+  pill.style.setProperty('--n', String(n));
+  pill.style.setProperty('--i', String(was >= 0 ? was : i));
+  pill.hidden = i < 0;
+  if (was >= 0 && i >= 0 && was !== i && !reducedMotion()) {
+    pill.style.setProperty('--lag-l', i > was ? '70ms' : '0ms'); // moving right, the right edge leads
+    pill.style.setProperty('--lag-r', i < was ? '70ms' : '0ms');
+    requestAnimationFrame(() => { void pill.offsetWidth; pill.style.setProperty('--i', String(i)); });
+  } else pill.style.setProperty('--i', String(i));
+  return h('div.seg-ctl.glides', { role: 'radiogroup', 'aria-label': label || k }, pill,
     options.map((o) => h('button' + (o[0] === value ? '.on' : ''), {
       type: 'button', role: 'radio', 'aria-checked': String(o[0] === value), dataset: { k: k + '.' + o[0], ...(o[2] ? { tip: o[2] } : {}) },
       onclick: () => { if (o[0] !== value) onValue(o[0]); },
     }, o[1])));
+}
+
+/**
+ * An icon button for something that cannot be undone: it has to be held. It fills while held and
+ * acts when full; let go early and it drains back. A plain click says to hold it.
+ * opts: { cls, disabled, ms (how long to hold, default 900) }
+ */
+export function holdBtn(name, label, onConfirm, opts) {
+  opts = opts || {};
+  const ms = opts.ms || 900;
+  const b = h('button.icon-btn.hold' + (opts.cls || ''), { type: 'button', 'aria-label': label + '. Hold to confirm.', dataset: { tip: 'Hold to ' + label.charAt(0).toLowerCase() + label.slice(1) }, disabled: opts.disabled }, icon(name));
+  let p = 0, held = false, last = 0, raf = 0, done = false, pressedAt = 0;
+  const set = (v) => { p = v; b.style.setProperty('--hold', v.toFixed(3)); };
+  const frame = (now) => {
+    const dt = Math.min(64, now - last); last = now;
+    if (held) set(Math.min(1, p + dt / ms));
+    else set(Math.max(0, p - dt / (ms / 3))); // drains three times faster than it fills
+    if (held && p >= 1 && !done) { done = true; held = false; b.classList.remove('holding'); set(0); onConfirm(); return; }
+    raf = p > 0 || held ? requestAnimationFrame(frame) : 0;
+  };
+  const start = () => {
+    if (b.disabled || held) return;
+    held = true; done = false; pressedAt = performance.now(); b.classList.add('holding');
+    if (reducedMotion()) { held = false; b.classList.remove('holding'); onConfirm(); return; }
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  };
+  const stop = () => {
+    if (!held) return;
+    held = false; b.classList.remove('holding');
+    if (performance.now() - pressedAt < 250) toast('Hold the button to ' + label.charAt(0).toLowerCase() + label.slice(1) + '.');
+  };
+  b.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) { /* fine */ } start(); });
+  b.addEventListener('pointerup', stop);
+  b.addEventListener('pointercancel', stop);
+  b.addEventListener('lostpointercapture', stop);
+  b.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } });
+  b.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); stop(); } });
+  b.addEventListener('blur', stop);
+  return b;
 }
 
 /** Modal dialog. Returns { close, body }. */

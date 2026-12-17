@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=3">
+<link rel="stylesheet" href="assets/site.css?v=4">
 </head>
 <body data-root="" data-page="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -21,10 +21,26 @@
 <div class="wrap doc">
 <nav id="doc-side" class="doc-side" aria-label="Docs"></nav>
 <main id="main" class="doc-main">
-<h1>Welcome</h1>
-<p class="lede">Treadline is fast, reliable, open&#8209;source path following for FTC robots that can't strafe.</p>
-<p>It is a pure pursuit follower for tank and six-wheel drives. Draw a path in the <a href="../visualizer/index.html">visualizer</a>, watch a simulated tank drive it, then run the same path on your robot.</p>
-<p>Please read <a href="docs/getting-started.html">Get started</a> before anything else.</p>
+<div class="hero">
+<h1>Fast, reliable, open&#8209;source path following for robots that can't strafe</h1>
+<svg class="hero-path" viewBox="0 0 768 84" role="img" aria-label="A tank drive robot following a gold path, with its lookahead circle around it">
+  <path class="hp-plan" d="M12 62 C 170 62, 236 16, 384 32 S 604 70, 756 22"/>
+  <path class="hp-trail" pathLength="1" d="M12 62 C 170 62, 236 16, 384 32 S 604 70, 756 22">
+    <animate attributeName="stroke-dashoffset" values="1;1;0" keyTimes="0;0.15;1" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.25 1" dur="3.2s" fill="freeze"/>
+  </path>
+  <g class="hp-robot">
+    <circle class="hp-look" r="21"/>
+    <rect x="-11" y="-9" width="22" height="18" rx="2.5"/>
+    <path class="hp-front" d="M11 -9V9"/>
+    <animateMotion path="M12 62 C 170 62, 236 16, 384 32 S 604 70, 756 22" rotate="auto" keyPoints="0;0;1" keyTimes="0;0.15;1" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.25 1" dur="3.2s" fill="freeze"/>
+  </g>
+</svg>
+<p class="lede">Treadline is a pure pursuit follower for tank and six-wheel drives in FTC. Draw a path in the <a href="../visualizer/index.html">visualizer</a>, watch a simulated tank drive it, then run the same path on your robot.</p>
+<div class="cta">
+  <a class="btn gold magnetic" href="../visualizer/index.html"><span class="mag-label">Open the visualizer</span></a>
+  <a class="btn magnetic" href="docs/getting-started.html"><span class="mag-label">Get started</span></a>
+</div>
+</div>
 
 <div class="h-row">
   <h2 id="watch">Watch it run</h2>
@@ -36,11 +52,26 @@
 <p class="caption">Our close-side autonomous at the 2026 FTC World Championship.</p>
 
 <h2 id="parts">What's in it</h2>
-<ul>
-  <li><strong>Library.</strong> Plain Java with no dependencies. It follows your path and picks forward or reverse on its own. <a href="docs/getting-started.html">Get started</a></li>
-  <li><strong>Visualizer.</strong> Draw a path on the field and watch the real controller drive it on a simulated tank. <a href="../visualizer/index.html">Open the visualizer</a></li>
-  <li><strong>Tuner.</strong> One OpMode that measures your drivetrain, then tunes the gains by driving test moves. <a href="docs/tuning.html">Tuning</a></li>
-</ul>
+<div class="parts">
+  <a class="part" href="docs/getting-started.html">
+    <svg class="part-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"/></svg>
+    <h3>Library</h3>
+    <p>Plain Java with no dependencies. It follows your path and picks forward or reverse on its own.</p>
+    <span class="part-go">Get started<span aria-hidden="true">→</span></span>
+  </a>
+  <a class="part" href="../visualizer/index.html">
+    <svg class="part-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h4a4 4 0 0 0 4-4v-4a4 4 0 0 1 4-4"/></svg>
+    <h3>Visualizer</h3>
+    <p>Draw a path on the field and watch the real controller drive it on a simulated tank.</p>
+    <span class="part-go">Open the visualizer<span aria-hidden="true">→</span></span>
+  </a>
+  <a class="part" href="docs/tuning.html">
+    <svg class="part-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+    <h3>Tuner</h3>
+    <p>One OpMode that measures your drivetrain, then tunes the gains by driving test moves.</p>
+    <span class="part-go">Tuning<span aria-hidden="true">→</span></span>
+  </a>
+</div>
 
 <h2 id="about">Where it comes from</h2>
 <p>During DECODE, we chose a six-wheel tank drivetrain. When we looked for open-source pathing for it, we couldn't find a good option. The only one we found was Road Runner's tank drive class, which is trajectory based and sluggish. So we wrote our own.</p>
@@ -66,6 +97,6 @@
 <footer id="site-footer">
   <p>Treadline is made by <a href="https://www.blucruftc.org">FTC team #6417 Blu Cru</a>. MIT license. <a href="https://github.com/Blu-Cru/Treadline">GitHub</a></p>
 </footer>
-<script src="assets/site.js?v=3"></script>
+<script src="assets/site.js?v=4"></script>
 </body>
 </html>

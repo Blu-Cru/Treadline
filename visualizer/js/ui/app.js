@@ -94,12 +94,13 @@ function renderLog(body) {
       h('p.muted.small', null, 'Orange is the robot’s log on the field (dashed in the charts). Scrub the timeline to compare.')) : null));
 }
 
+const TUNE_EVALS = 220; // simulated runs in one auto-tune
 function renderTune(body) {
   const st = tune.tuner ? tune.tuner.state : null;
   const card = h('div.sect', null,
     h('p.muted', null, 'Tries small changes to the gains against the simulated robot on this path and keeps what helps. Cost = time + cross-track error + end error + timeouts. It is only as good as the robot profile, so treat the result as a starting point.'),
     h('div.row.wrap', null,
-      h('button.primary', { type: 'button', dataset: { k: 'tunego' }, onclick: () => (tune.running ? stopTune() : startTune()) }, tune.running ? 'Stop' : 'Run auto-tune'),
+      tuneButton(st),
       st && !tune.running && st.bestCost < st.baseCost - 1e-9 ? h('button', { type: 'button', onclick: applyTune }, 'Apply gains') : null,
       st && !tune.running ? h('button', { type: 'button', onclick: () => { tune.tuner = null; emit('tune'); } }, 'Discard') : null));
   if (st) {
@@ -115,6 +116,13 @@ function renderTune(body) {
   }
   body.append(card);
 }
+/** "Run auto-tune", which becomes its own progress bar while it runs ("Stop", and how far along), then turns back. */
+function tuneButton(st) {
+  const b = h('button.primary' + (tune.running ? '.working' : ''), { type: 'button', dataset: { k: 'tunego' }, onclick: () => (tune.running ? stopTune() : startTune()) },
+    tune.running ? 'Stop · ' + Math.round(100 * Math.min(1, (st ? st.evals : 0) / TUNE_EVALS)) + '%' : 'Run auto-tune');
+  if (tune.running) b.style.setProperty('--progress', (100 * Math.min(1, (st ? st.evals : 0) / TUNE_EVALS)).toFixed(1) + '%');
+  return b;
+}
 function drawTunePlot(cv, st) {
   const T = theme();
   const c = cv.getContext('2d'), W = cv.width, H = cv.height;
@@ -129,7 +137,7 @@ function drawTunePlot(cv, st) {
 }
 function startTune() {
   if (!S.resolved.segments.some((s) => s.type === 'path' && s.points.length > 1)) { toast('Add a path first.', 'error'); return; }
-  tune.tuner = createTuner(S.resolved, S.cfg, S.robot, { maxEvals: 220 });
+  tune.tuner = createTuner(S.resolved, S.cfg, S.robot, { maxEvals: TUNE_EVALS });
   tune.running = true;
   const tick = () => {
     if (!tune.running || !tune.tuner) return;
